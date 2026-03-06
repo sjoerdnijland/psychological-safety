@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Psychological Safety Workshop — Xebia</title>
+<style>
+:root{--v:#831B84;--dv:#561257;--db:#150027;--mg:#E331D0;--v4:#B75EB8;--f:'Helvetica Neue',Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--f);background:var(--db);color:#fff;min-height:100vh;overflow-x:hidden}
+.scr{display:none;min-height:100vh;flex-direction:column}.scr.on{display:flex}
+/* Landing */
+#L{background:var(--db);position:relative;justify-content:center;align-items:center}
+.lbg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 70% 40%,rgba(131,27,132,.45),transparent 60%),radial-gradient(ellipse 50% 80% at 20% 80%,rgba(86,18,87,.3),transparent 55%);pointer-events:none}
+.lc{position:relative;z-index:2;text-align:center;padding:60px 40px;max-width:860px}
+.logo{margin-bottom:44px;display:flex;justify-content:center}.logo svg{width:150px;height:auto}
+.ey{font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--v4);margin-bottom:18px}
+h1{font-size:clamp(44px,7vw,84px);font-weight:300;line-height:1;letter-spacing:-.03em;margin-bottom:10px}
+h1 strong{font-weight:600;color:var(--mg);display:block}
+.sub{font-size:17px;font-weight:300;color:rgba(255,255,255,.5);margin-bottom:48px;line-height:1.5}
+.metas{display:flex;justify-content:center;gap:36px;margin-bottom:48px;flex-wrap:wrap}
+.mn{font-size:34px;font-weight:300;color:var(--v4);display:block}
+.ml{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.35);display:block;margin-top:3px}
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--v);color:#fff;font-family:var(--f);font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:16px 36px;border:none;cursor:pointer}
+.btn:hover{background:var(--dv)}
+.lcr{position:absolute;bottom:20px;right:28px;font-size:10px;color:rgba(255,255,255,.18)}
+/* Nav */
+.nav{background:rgba(21,0,39,.97);border-bottom:1px solid rgba(131,27,132,.25);padding:0 28px;height:54px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;flex-shrink:0}
+.nav .logo{margin:0}.nav .logo svg{width:72px}
+.nt{font-size:10px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.35)}
+.na{display:flex;align-items:center;gap:14px}
+.pbtn{background:rgba(131,27,132,.25);color:#fff;font-family:var(--f);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:7px 16px;border:1px solid rgba(131,27,132,.4);cursor:pointer}
+.pbtn:hover{background:var(--v)}
+.tmr{font-size:20px;font-weight:300;color:var(--v4);cursor:pointer;font-variant-numeric:tabular-nums}
+.tmr:hover{color:var(--mg)}
+/* Progress + tabs */
+.prog{height:2px;background:rgba(255,255,255,.06);flex-shrink:0}
+.progf{height:100%;background:var(--v);transition:width .4s}
+.tabs{display:flex;background:rgba(255,255,255,.03);border-bottom:1px solid rgba(255,255,255,.06);overflow-x:auto;flex-shrink:0}
+.tab{padding:13px 20px;font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.35);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;background:none;border-top:none;border-left:none;border-right:none;font-family:var(--f);display:flex;align-items:center;gap:7px}
+.tab:hover{color:rgba(255,255,255,.7)}.tab.on{color:#fff;border-bottom-color:var(--v)}
+.tnum{width:18px;height:18px;background:rgba(131,27,132,.3);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700}
+.tab.on .tnum{background:var(--v)}
+/* Content */
+.gc{flex:1;padding:36px 44px;overflow-y:auto}
+.mp{display:none}.mp.on{display:block}
+.mh{margin-bottom:32px;display:flex;align-items:flex-end;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:20px}
+.mey{font-size:10px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--v4);margin-bottom:7px}
+.mt2{font-size:36px;font-weight:300;letter-spacing:-.02em}
+.mtime{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.3);text-align:right;flex-shrink:0}
+.mtime strong{display:block;font-size:26px;font-weight:300;color:var(--v4);letter-spacing:-.02em}
+/* Fac notes */
+.fn{margin-bottom:28px}
+.fnt{display:flex;align-items:center;gap:8px;background:rgba(131,27,132,.1);border:1px solid rgba(131,27,132,.2);padding:10px 16px;cursor:pointer;width:100%;font-family:var(--f);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--v4)}
+.fnt svg{transition:transform .25s;flex-shrink:0}.fnt.open svg{transform:rotate(180deg)}
+.fnb{display:none;background:rgba(131,27,132,.07);border:1px solid rgba(131,27,132,.2);border-top:none;padding:16px 18px;font-size:13px;line-height:1.75;color:rgba(255,255,255,.72)}
+.fnb.open{display:block}.fnb strong{color:var(--v4)}.fnb em{color:rgba(255,255,255,.9);font-style:italic}
+/* Grids */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+.sh{font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.28);margin:28px 0 14px;display:flex;align-items:center;gap:10px}
+.sh::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.07)}
+.card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);padding:20px}
+.sn{font-size:10px;color:rgba(255,255,255,.2);font-style:italic;margin-top:24px}
+/* Warm-up */
+.wg{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.wtit{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:13px}
+.pos .wtit{color:#34D399}.neg .wtit{color:#F87171}
+.wi{padding:11px 14px;margin-bottom:7px;font-size:13px;color:rgba(255,255,255,.72);line-height:1.5;border-left:2px solid;cursor:pointer}
+.pos .wi{border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.04)}.pos .wi:hover{background:rgba(52,211,153,.1)}
+.neg .wi{border-color:rgba(248,113,113,.4);background:rgba(248,113,113,.04)}.neg .wi:hover{background:rgba(248,113,113,.1)}
+.pp{margin-top:24px;padding:18px 22px;background:rgba(131,27,132,.1);border-left:3px solid var(--mg);font-size:13px;color:rgba(255,255,255,.82);line-height:1.7;font-style:italic}
+/* Myth flip cards */
+.hint{font-size:10px;color:rgba(255,255,255,.22);text-align:center;margin-bottom:14px}
+.crow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px}
+.rc{aspect-ratio:1.65;position:relative;cursor:pointer;perspective:800px}
+.rci{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .5s}
+.rc.fl .rci{transform:rotateY(180deg)}
+.rf{position:absolute;inset:0;backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:18px}
+.rfront{background:rgba(131,27,132,.15);border:1px solid rgba(131,27,132,.3)}
+.rfront .rl{font-size:9px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--v4);margin-bottom:8px}
+.rfront .rs{font-size:14px;font-weight:300;color:#fff;text-align:center;line-height:1.5}
+.rback{background:var(--dv);border:1px solid rgba(131,27,132,.5);transform:rotateY(180deg);text-align:center}
+.ra{font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;margin-bottom:7px}
+.ct{color:#34D399}.cf{color:#F87171}.cdep{color:#FCD34D}
+.re{font-size:11px;color:rgba(255,255,255,.6);line-height:1.55}
+.mpanel{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:28px}
+.mp2{padding:22px;border:1px solid rgba(255,255,255,.08)}
+.mp2.myth{background:rgba(180,30,30,.1);border-color:rgba(200,50,50,.22)}
+.mp2.fact{background:rgba(0,100,60,.1);border-color:rgba(0,180,100,.22)}
+.mpl{font-size:9px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;margin-bottom:10px}
+.mp2.myth .mpl{color:#F87171}.mp2.fact .mpl{color:#34D399}
+.mps{font-size:16px;font-weight:300;line-height:1.4;color:#fff;margin-bottom:10px}
+.mpt{font-size:12px;color:rgba(255,255,255,.48);font-style:italic;line-height:1.55}
+/* Cases */
+.cs{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:28px}
+.cc{overflow:hidden;border:1px solid rgba(255,255,255,.08)}
+.ch{padding:16px 22px}.ch.bo{background:rgba(150,20,20,.35)}.ch.ed{background:rgba(0,100,60,.3)}
+.ctag{font-size:8px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;opacity:.65;margin-bottom:5px}
+.cn2{font-size:19px;font-weight:300}
+.cb{padding:20px 22px;background:rgba(0,0,0,.2)}
+.cp{display:flex;gap:10px;margin-bottom:10px;font-size:12px;color:rgba(255,255,255,.72);line-height:1.5}
+.cpi{flex-shrink:0;opacity:.45;font-size:10px;margin-top:2px}
+.cl{margin-top:12px;padding:11px 14px;font-size:12px;font-weight:500;font-style:italic;border-left:3px solid}
+.cl.bo{border-color:#F87171;background:rgba(200,50,50,.1);color:#FCA5A5}
+.cl.ed{border-color:#34D399;background:rgba(0,150,80,.1);color:#6EE7B7}
+/* Zones */
+.zg{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:28px}
+.zc{padding:28px;border:1px solid rgba(255,255,255,.08);position:relative}
+.zc::before{content:'';position:absolute;top:0;left:0;right:0;height:4px}
+.zl{background:rgba(100,20,100,.2)}.zl::before{background:var(--v)}
+.za2{background:rgba(120,30,10,.2)}.za2::before{background:#DC2626}
+.zco{background:rgba(0,50,25,.2)}.zco::before{background:#10B981}
+.zap{background:rgba(20,20,20,.4)}.zap::before{background:#6B7280}
+.zn2{font-size:24px;font-weight:300;letter-spacing:-.02em;margin-bottom:3px}
+.zl .zn2{color:var(--mg)}.za2 .zn2{color:#F87171}.zco .zn2{color:#34D399}.zap .zn2{color:#9CA3AF}
+.zax{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.32);margin-bottom:13px}
+.zd{font-size:13px;font-weight:300;line-height:1.7;color:rgba(255,255,255,.72);margin-bottom:13px}
+.zdq{padding:11px 14px;background:rgba(255,255,255,.04);border-left:2px solid rgba(255,255,255,.18);font-size:11px;color:rgba(255,255,255,.45);line-height:1.55;font-style:italic}
+/* Toolkit */
+.tc{border-top:3px solid var(--v);padding:22px;background:rgba(255,255,255,.03);border-bottom:1px solid rgba(255,255,255,.07);border-left:1px solid rgba(255,255,255,.07);border-right:1px solid rgba(255,255,255,.07)}
+.tct{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--v4);margin-bottom:16px}
+.ti{margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.06)}
+.ti:last-child{border-bottom:none;padding-bottom:0;margin-bottom:0}
+.tit{font-size:13px;font-weight:500;margin-bottom:2px}
+.tid{font-size:11px;color:rgba(255,255,255,.42);line-height:1.55;font-style:italic}
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:28px}
+.pi{padding:13px 16px;background:rgba(131,27,132,.1);border:1px solid rgba(131,27,132,.2);border-left:3px solid var(--v);font-size:12px;font-style:italic;color:rgba(255,255,255,.78);line-height:1.5}
+.pc{font-size:9px;font-style:normal;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--v4);margin-bottom:5px}
+/* WTDW */
+.wg2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:28px}
+.wc{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);overflow:hidden}
+.wch{padding:13px 16px;display:flex;align-items:flex-start;gap:10px}
+.wst{font-size:13px;font-weight:500;line-height:1.4}.wi2{font-size:22px;flex-shrink:0}
+.wcb{padding:16px}
+.wsl{list-style:none}
+.wsl li{font-size:12px;color:rgba(255,255,255,.72);line-height:1.5;padding:7px 0 7px 18px;position:relative;border-bottom:1px solid rgba(255,255,255,.05)}
+.wsl li:last-child{border-bottom:none}.wsl li::before{content:'▸';position:absolute;left:0;color:var(--v4);font-size:9px;top:9px}
+.wsl li strong{color:#fff}
+.wph{margin-top:12px;padding:10px 13px;background:rgba(131,27,132,.12);border-left:2px solid var(--v);font-size:11px;font-style:italic;color:rgba(255,255,255,.65);line-height:1.55}
+/* Scenario */
+.sb{background:rgba(86,18,87,.15);border:1px solid rgba(131,27,132,.35);padding:30px;margin-bottom:24px;position:relative}
+.stag{position:absolute;top:-1px;left:28px;background:var(--v);padding:3px 12px;font-size:9px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+.stxt{font-size:14px;line-height:1.85;color:rgba(255,255,255,.83);font-weight:300;margin-top:6px}
+.stxt em{font-style:normal;color:var(--v4)}
+.sq{margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.1);font-size:17px;font-weight:500}
+.dg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.dc{padding:20px;border-top:3px solid;background:rgba(255,255,255,.03)}
+.dc.wh{border-color:#60A5FA}.dc.sh2{border-color:#34D399}.dc.em2{border-color:var(--v4)}
+.dct{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+.dc.wh .dct{color:#60A5FA}.dc.sh2 .dct{color:#34D399}.dc.em2 .dct{color:var(--v4)}
+.dp{font-size:12px;color:rgba(255,255,255,.68);line-height:1.55;margin-bottom:8px;padding-left:12px;position:relative}
+.dp::before{content:'▸';position:absolute;left:0;opacity:.45;font-size:9px;top:2px}
+/* Close */
+.cg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-top:24px}
+.cc2{padding:26px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.cw{font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--v4);margin-bottom:12px}
+.ca{font-size:14px;font-weight:300;line-height:1.6}
+.eq{margin-top:40px;padding:32px;text-align:center;border:1px solid rgba(131,27,132,.2);background:rgba(131,27,132,.07)}
+.eqm{font-size:64px;font-weight:300;color:var(--v);line-height:.5;opacity:.35}
+.eqt{font-size:18px;font-weight:300;line-height:1.6;margin:12px 0;font-style:italic}
+.eqa{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.32)}
+/* Timer */
+.tmod{display:none;position:fixed;inset:0;background:rgba(21,0,39,.92);backdrop-filter:blur(8px);z-index:1000;align-items:center;justify-content:center;flex-direction:column}
+.tmod.on{display:flex}
+.tdisp{font-size:100px;font-weight:200;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.tdisp.done{color:var(--mg)}
+.tbtns{display:flex;gap:12px;margin-top:24px}
+.tbtn{padding:10px 24px;background:rgba(255,255,255,.08);color:#fff;font-family:var(--f);font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;border:1px solid rgba(255,255,255,.14);cursor:pointer}
+.tbtn:hover{background:rgba(131,27,132,.4)}.tbtn.p{background:var(--v);border-color:var(--v)}.tbtn.p:hover{background:var(--dv)}
+.tpre{display:flex;gap:6px;margin-top:12px}
+.tp{padding:7px 14px;background:transparent;color:rgba(255,255,255,.38);font-family:var(--f);font-size:10px;letter-spacing:.1em;border:1px solid rgba(255,255,255,.1);cursor:pointer}
+.tp:hover{background:rgba(131,27,132,.2);color:#fff;border-color:var(--v)}
+/* Print */
+@media screen{.po{display:none!important}}
+@media print{
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  body{background:white;margin:0;padding:0}
+  #L,#G,.tmod{display:none!important}
+  .po{display:block!important}
+  @page{size:A5;margin:0}
+  .a5{width:148mm;height:210mm;page-break-after:always;page-break-inside:avoid;break-after:page;display:flex;flex-direction:column;box-sizing:border-box;background:#150027;color:white;overflow:hidden}
+  .a5s{height:7mm;width:100%;flex-shrink:0}
+  .a5b{flex:1;padding:9mm 11mm;display:flex;flex-direction:column;overflow:hidden}
+  .a5f{padding:3mm 11mm;font-size:6.5pt;display:flex;justify-content:space-between;border-top:.4pt solid rgba(255,255,255,.12);flex-shrink:0;color:rgba(255,255,255,.25)}
+  .a5logo{margin-bottom:5mm}.a5logo svg{width:46px;display:block}
+  .a5ty{font-size:6.5pt;font-weight:700;letter-spacing:.18em;text-transform:uppercase;margin-bottom:3.5mm;opacity:.65}
+  .a5nu{font-size:40pt;font-weight:200;line-height:1;margin-bottom:1.5mm;opacity:.16;color:white}
+  .a5st{font-size:17pt;font-weight:300;line-height:1.3;color:white;flex:1}
+  .a5ab{margin-top:auto;padding-top:6mm;border-top:.4pt solid rgba(255,255,255,.14)}
+  .a5al{font-size:8.5pt;font-weight:700;letter-spacing:.18em;text-transform:uppercase;margin-bottom:1.5mm}
+  .a5at{font-size:8pt;color:rgba(255,255,255,.55);line-height:1.5;font-style:italic}
+  .sf{background:#EF4444}.st{background:#10B981}.sd{background:#F59E0B}
+  .sbo{background:#DC2626}.sho{background:#10B981}
+  .szl{background:#831B84}.sza{background:#DC2626}.szc{background:#10B981}.szap{background:#6B7280}
+  .stk{background:#831B84}.swt{background:#1E3A5F}.ssc{background:#831B84}
+  .tyf{color:#FCA5A5}.tyt{color:#6EE7B7}.tyd{color:#FCD34D}.tyv{color:#C084FC}.tyb{color:#93C5FD}
+  .csh{font-size:20pt;font-weight:300;line-height:1.2;margin-bottom:3mm}
+  .csi2{font-size:8pt;color:rgba(255,255,255,.5);line-height:1.5;margin-bottom:4mm;font-style:italic}
+  .csl{font-size:6.5pt;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.38);margin:3.5mm 0 1.5mm}
+  .csp{font-size:8pt;color:rgba(255,255,255,.78);line-height:1.5;margin-bottom:1.5mm;padding-left:8pt;position:relative}
+  .csp::before{content:'▸';position:absolute;left:0;opacity:.45}
+  .cle{margin-top:3mm;padding:3.5mm 5mm;border-left:3pt solid;font-size:8.5pt;font-style:italic;font-weight:500;line-height:1.5}
+  .lbo{border-color:#F87171;color:#FCA5A5;background:rgba(200,50,50,.15)}
+  .lho{border-color:#34D399;color:#6EE7B7;background:rgba(0,150,80,.12)}
+  .csrc{font-size:7pt;color:rgba(255,255,255,.3);font-style:italic;margin-top:2mm}
+  .wtu{font-size:13pt;font-weight:300;line-height:1.35;color:white;margin-bottom:4mm}
+  .wtp{font-size:8pt;color:rgba(255,255,255,.78);line-height:1.5;margin-bottom:1.5mm;padding-left:8pt;position:relative}
+  .wtp::before{content:'▸';position:absolute;left:0;opacity:.45}
+  .wtph{margin-top:auto;padding:3mm 4mm;background:rgba(131,27,132,.25);font-size:7.5pt;font-style:italic;color:rgba(255,255,255,.68);line-height:1.5;border-left:2pt solid #831B84}
+  .zph{font-size:8.5pt;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.28);margin:3mm 0 1.5mm}
+}
+</style>
+</head>
+<body>
+
+<div id="L" class="scr on">
+  <div class="lbg"></div>
+  <div class="lc">
+    <div class="logo"><svg id="logol" viewBox="0 0 708 238" fill="none"></svg></div>
+    <p class="ey">Workshop · Psychological Safety</p>
+    <h1>Shaping Tomorrow<strong>with Safe Teams Today</strong></h1>
+    <p class="sub">A 90-minute game-based workshop for teams who want to speak up, learn faster, and perform better.</p>
+    <div class="metas">
+      <div><span class="mn">90</span><span class="ml">Minutes</span></div>
+      <div><span class="mn">7</span><span class="ml">Modules</span></div>
+      <div><span class="mn">20+</span><span class="ml">Print cards</span></div>
+      <div><span class="mn">1</span><span class="ml">Scenario</span></div>
+    </div>
+    <button class="btn" onclick="go()">▶ &nbsp;Start workshop</button>
+  </div>
+  <div class="lcr">Amy C. Edmondson · The Fearless Organization · Harvard Business School</div>
+</div>
+
+<div id="G" class="scr">
+  <nav class="nav">
+    <div class="logo"><svg id="logon" viewBox="0 0 708 238" fill="none"></svg></div>
+    <span class="nt">Game Master · Psychological Safety</span>
+    <div class="na">
+      <button class="pbtn" onclick="doPrint()">⎙ Print cards</button>
+      <span class="tmr" id="tmr" onclick="openT()">⏱ 90:00</span>
+    </div>
+  </nav>
+  <div class="prog"><div class="progf" id="pf" style="width:0%"></div></div>
+  <div class="tabs" id="tabbar"></div>
+  <div class="gc" id="panels"></div>
+</div>
+
+<div class="tmod" id="tmod">
+  <div class="tdisp" id="tdisp">10:00</div>
+  <div class="tpre">
+    <button class="tp" onclick="setT(5)">5 min</button>
+    <button class="tp" onclick="setT(10)">10 min</button>
+    <button class="tp" onclick="setT(15)">15 min</button>
+    <button class="tp" onclick="setT(20)">20 min</button>
+    <button class="tp" onclick="setT(25)">25 min</button>
+  </div>
+  <div class="tbtns">
+    <button class="tbtn p" id="ttog" onclick="togT()">Start</button>
+    <button class="tbtn" onclick="resT()">Reset</button>
+    <button class="tbtn" onclick="closeT()">Close</button>
+  </div>
+</div>
+
+<div class="po" id="printSection"></div>
+
+<script>
+// ── LOGO ──────────────────────────────────────────────────
+const LP=`<path d="M342.7 108.7H276.2c4-15.1 17.9-25.1 32.8-25.1 17.9 0 29.8 10 33.8 25.1zm-66.5 23.1h97.3v-6c0-16.1-3-29.1-11.9-40.2C348.7 67.6 328.8 57.5 309 57.5c-16.9 0-32.8 8-44.7 20.1-12 12-17.9 27.1-17.9 44.2 0 16 6.9 33.1 17.9 45.1 12.9 13.1 27.8 18 45.6 18 26.8 0 47.6-15 57.6-42.2h-30.8c-6 10-16.9 15-28.8 15-16.9 2-29.8-9-31.8-26.1zM417.1 123.8c0-21.1 14.9-37.1 34.7-37.1s34.7 17.1 34.7 36.1c0 20.1-14.9 36.1-36.7 36.1-16.9 1-32.7-15.1-32.7-35.1zm-1-52.2V22.4h-27.8V184h27.8v-10c11.9 9 22.8 13 37.7 13 15.9 0 28.8-5 39.7-14 14.9-13 22.8-31 22.8-50.2 0-18.1-7.9-35.1-20.8-48.2-11.9-11-25.9-16-41.7-16-14.9 0-26.8 4-37.7 13zm120.1-9H563V185h-26.8V62.6zm0-40.2H563v27H-26.8V22.4zM609.7 121.8c0-20.1 15.9-35.1 34.7-35.1s33.7 16 33.7 37.1c0 19-15.9 35-33.7 35-18.8-1-34.7-16-34.7-35zm71.4 63.2H708V62.6h-26.8v14c-8-12-20.9-18-37.7-18-17.8 0-32.7 6-44.6 19.1-11.9 12-17.9 28-17.9 45 0 37.2 26.8 64.2 62.5 64.2 18.8 0 30.7-5 37.7-18v16z" fill="white"/><path d="M1.3 237.3H74.7l79.4-80.3 79.4 80.3h74.4L191.8 118.8 309 .3h-74.5l-80.4 81.3L73.7.3H.3l117.1 118.5L1.3 237.3z" fill="white"/>`;
+
+function injectLogo(){document.querySelectorAll('svg[id^="logo"]').forEach(s=>s.innerHTML=LP)}
+
+// ── MODULES DATA ──────────────────────────────────────────
+const TABS=[
+  ['01','Warm-Up'],['02','Myth-Busting'],['03','Case Studies'],
+  ['04','Four Zones'],['05','Toolkit'],['06','What To Do When'],
+  ['07','Scenario'],['↩','Exit']
+];
+
+// ── NOTE TOGGLE ───────────────────────────────────────────
+function tn(b){b.classList.toggle('open');b.nextElementSibling.classList.toggle('open')}
+const ARROW=`<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6l4 4 4-4"/></svg>`;
+function fac(txt){return`<div class="fn"><button class="fnt" onclick="tn(this)">${ARROW}Facilitator notes</button><div class="fnb">${txt}</div></div>`}
+function hdr(ey,title,mins){return`<div class="mh"><div><p class="mey">${ey}</p><h2 class="mt2">${title}</h2></div><div class="mtime"><strong>${mins}</strong>minutes</div></div>`}
+
+// ── BUILD MODULE HTML ─────────────────────────────────────
+function buildPanels(){
+  const panels=[warmUp(),mythBusting(),caseStudies(),fourZones(),toolkit(),wtdw(),scenario(),close()];
+  const tb=document.getElementById('tabbar');
+  const pc=document.getElementById('panels');
+  TABS.forEach(([n,l],i)=>{
+    const t=document.createElement('button');
+    t.className='tab'+(i===0?' on':'');
+    t.innerHTML=`<span class="tnum">${n}</span>${l}`;
+    t.onclick=()=>sm(i,t);
+    tb.appendChild(t);
+  });
+  panels.forEach((h,i)=>{
+    const d=document.createElement('div');
+    d.className='mp'+(i===0?' on':'');
+    d.id='m'+i;d.innerHTML=h;
+    pc.appendChild(d);
+  });
+}
+
+function warmUp(){
+  const pos=['Let people know I don\'t have all the answers','Asked about someone else\'s perspective first','Expressed that what someone said really mattered','Asked for feedback that was critical of me','Admitted a mistake and shared what I learned','Made someone else\'s argument stronger at my expense'];
+  const neg=['Left someone feeling unheard or disrespected','Someone felt bad after an interaction with me','Didn\'t treat someone as a capable individual','Said something disrespectful behind someone\'s back','Did not speak up when I should have','Left it too long before apologising'];
+  return hdr('Module 01 · Warm-Up','The last time…',10)
+    +fac('Hand out Warm-Up cards face-down. Each person picks one + and one − that resonates with a recent experience. Pair up for 3 minutes each direction. <strong>Keep it light</strong> — this is activation, not therapy. Use trios for smaller groups.')
+    +`<div class="wg"><div class="pos"><div class="wtit">✓ The last time I did this well…</div>${pos.map(x=>`<div class="wi">${x}</div>`).join('')}</div><div class="neg"><div class="wtit">✗ The last time I fell short…</div>${neg.map(x=>`<div class="wi">${x}</div>`).join('')}</div></div><div class="pp">"Tell your partner about one situation — what was going on, what happened, and what you wish had been different."</div>`;
+}
+
+function mythCard(n,ans,stmt,expl){
+  const cls=ans==='TRUE'?'ct':ans==='FALSE'?'cf':'cdep';
+  return`<div class="rc" onclick="this.classList.toggle('fl')"><div class="rci"><div class="rf rfront"><div class="rl">Statement ${n}</div><div class="rs">${stmt}</div></div><div class="rf rback"><div class="ra ${cls}">${ans}</div><div class="re">${expl}</div></div></div></div>`;
+}
+
+const MYTHS=[
+  // Row 1: F T F
+  ['FALSE','Psychological safety means everyone is always comfortable.','PS means safety to take interpersonal risks — not absence of discomfort. Candid feedback requires productive tension.'],
+  ['TRUE','PS is the #1 predictor of team performance (Google Project Aristotle, 2016).','180 Google teams. PS ranked above skills, tenure, management, and structure.'],
+  ['FALSE','A psychologically safe team never has conflict.','Safe teams have MORE productive conflict. Silence and false agreement are the real danger signs.'],
+  // Row 2: F T DEP
+  ['FALSE','Only leaders can create psychological safety.','Leaders have outsize influence, but every team member creates or erodes PS with every interaction.'],
+  ['TRUE','Admitting you don\'t know something builds psychological safety.','Demonstrated humility is one of the strongest PS-building behaviours. It signals that not knowing is safe.'],
+  ['IT DEPENDS','You can accurately measure PS with a survey.','Edmondson\'s 7-item survey is validated. But PS changes between surveys — direct observation matters equally.'],
+  // Row 3: T F T
+  ['TRUE','PS means people feel safe to take interpersonal risks at work.','Edmondson\'s exact definition: "a shared belief that the team is safe for interpersonal risk taking." (1999)'],
+  ['FALSE','Psychological safety is the same as trust.','Trust = belief about an individual. PS = belief about the group climate. Related but distinct.'],
+  ['TRUE','A team can have high PS but still underperform.','PS without high standards = Comfort Zone. Safety must be paired with accountability for results.'],
+  // Row 4: F F F
+  ['FALSE','Silence in a meeting usually means agreement.','Silence more likely signals fear. Under-reporting correlated with unsafe teams in Edmondson\'s hospital study.'],
+  ['FALSE','High performance and psychological safety are opposites.','Safety + high standards = Learning Zone. PS amplifies performance — it doesn\'t reduce it.'],
+  ['FALSE','PS, once built, maintains itself automatically.','PS is built and eroded with every interaction. One dismissive response can undo months of trust.'],
+];
+
+function mythBusting(){
+  let rows='';
+  for(let i=0;i<12;i+=3) rows+=`<div class="crow">${[0,1,2].map(j=>mythCard(i+j+1,...MYTHS[i+j])).join('')}</div>`;
+  return hdr('Module 02 · Myth-Busting','What it is — and isn\'t',20)
+    +fac('Tables have 12 statement cards face-down. Teams vote <em>TRUE / FALSE / IT DEPENDS</em> before flipping. Click cards on screen to reveal. <strong>Each row has at least one TRUE and one FALSE.</strong> Spend extra time on IT DEPENDS — that\'s where nuance lives.')
+    +'<p class="hint">Click any card to flip</p>'+rows
+    +`<div class="mpanel"><div class="mp2 myth"><div class="mpl">✗ Not this</div><div class="mps">Being nice · avoiding conflict · a personality trait · only the leader's job</div><div class="mpt">Confusing PS with "niceness" is one of the costliest misunderstandings.</div></div><div class="mp2 fact"><div class="mpl">✓ This</div><div class="mps">"A shared belief that the team is safe for interpersonal risk-taking."</div><div class="mpt">— Edmondson, A.C. (1999). Administrative Science Quarterly, 44(2), 350–383.</div></div></div>`;
+}
+
+function caseStudies(){
+  return hdr('Module 03 · Case Studies','What happens when safety fails — and works',25)
+    +fac('Hand each table the detailed case info sheets. Groups read and discuss (5 min), share one insight. Ask: <em>"Could this happen here?"</em> Always pair Boeing (failure) with the Hospital Study (solution).')
+    +`<div class="cs">
+    <div class="cc"><div class="ch bo"><div class="ctag">✈ Case 01 · Safety culture failure</div><div class="cn2">Boeing 737 MAX</div></div><div class="cb">
+      <div class="cp"><span class="cpi">▸</span><span>2018–2019: two crashes kill 346 people</span></div>
+      <div class="cp"><span class="cpi">▸</span><span>Engineers flagged MCAS software flaws repeatedly — before both crashes</span></div>
+      <div class="cp"><span class="cpi">▸</span><span>Culture of "don't bring bad news upward" suppressed all safety signals</span></div>
+      <div class="cp"><span class="cpi">▸</span><span>House Committee Report (2020): "a culture of concealment" · $20B+ cost</span></div>
+      <div class="cl bo">Silence was mistaken for agreement. Fear silenced the experts who knew.</div>
+    </div></div>
+    <div class="cc"><div class="ch ed"><div class="ctag">🏥 Case 02 · The research that started it all</div><div class="cn2">Edmondson's Hospital Study (1999)</div></div><div class="cb">
+      <div class="cp"><span class="cpi">▸</span><span>Question: Do better teams make fewer medical errors?</span></div>
+      <div class="cp"><span class="cpi">▸</span><span>Surprising finding: Better teams reported <em>more</em> errors — not fewer</span></div>
+      <div class="cp"><span class="cpi">▸</span><span>Reason: Safer teams reported honestly; low-PS teams hid mistakes to avoid blame</span></div>
+      <div class="cp"><span class="cpi">▸</span><span>This 1999 study launched the entire PS research field</span></div>
+      <div class="cl ed">Reporting errors = safety signal. Silence about errors = danger signal.</div>
+    </div></div></div>
+    <div class="sh">Discussion</div><div class="g2">
+    <div class="card" style="font-size:13px;color:rgba(255,255,255,.68);line-height:1.7"><strong style="color:var(--v4);display:block;margin-bottom:8px;font-size:10px;letter-spacing:.12em;text-transform:uppercase">Compare the two</strong>What do Boeing and Edmondson's hospitals have in common? What single variable changed the outcome?</div>
+    <div class="card" style="font-size:13px;color:rgba(255,255,255,.68);line-height:1.7"><strong style="color:var(--v4);display:block;margin-bottom:8px;font-size:10px;letter-spacing:.12em;text-transform:uppercase">Bring it home</strong>Where in your team do you see signals like these? What would make it easier to raise a concern here?</div></div>`;
+}
+
+const ZONES=[
+  ['zl','Learning Zone ✦','High Safety · High Standards','People speak candidly, challenge ideas, report concerns early — all without fear. Safety amplifies performance. This is Edmondson\'s goal.','What would it take for your team to move here? Name one behaviour each person could change.'],
+  ['za2','Anxiety Zone','High Standards · Low Safety','People work hard but hide mistakes. Risk signals go unreported. Burnout is high. Boeing lived here — as do many organisations that mistake silence for health.','What signs of the Anxiety Zone exist in your team? What one behaviour would reduce fear right now?'],
+  ['zco','Comfort Zone','High Safety · Low Standards','People feel safe but there\'s no edge. Relationships are warm but performance is mediocre. The "nice-but-not-effective" trap.','What would adding accountability look like without destroying the safety you\'ve built?'],
+  ['zap','Apathy Zone','Low Safety · Low Standards','Nobody cares enough to speak up or try hard. Disengagement is high. The most difficult zone to recover from.','What is the minimum viable intervention to restore purpose and psychological safety?'],
+];
+
+function fourZones(){
+  const cards=ZONES.map(([cls,name,axes,desc,q])=>`<div class="zc ${cls}"><div class="zn2">${name}</div><div class="zax">${axes}</div><div class="zd">${desc}</div><div class="zdq">${q}</div></div>`).join('');
+  return hdr('Module 04 · Edmondson\'s Matrix','The four zones',10)
+    +fac('Hand out zone cards. Ask people to <em>privately</em> note which zone their team is in, then share. Key insight: <strong>the Learning Zone requires both high safety AND high standards.</strong> Teams often think they\'re there but are in the Comfort Zone.')
+    +`<div class="zg">${cards}</div>
+    <p style="text-align:center;font-size:10px;color:rgba(255,255,255,.22);letter-spacing:.1em;text-transform:uppercase">← Low Safety · High → &ensp;|&ensp; ↑ High Standards · Low ↓</p>
+    <p class="sn" style="text-align:center;margin-top:10px">Source: Edmondson (2018). The Fearless Organization. Wiley. Figure 2.1</p>`;
+}
+
+const STAGES=[
+  ['Stage 1 · Setting the stage',[['Frame the work','Name what\'s uncertain. Explain why everyone\'s voice matters.'],['Emphasise purpose','Who does this serve? What\'s at stake if we get it wrong?'],['Normalise fallibility','"I don\'t have all the answers — that\'s why we\'re here together."']]],
+  ['Stage 2 · Inviting participation',[['Practice inquiry','Ask open questions. Model listening. Never punish an idea the moment it arrives.'],['Demonstrate humility','"What am I missing?" · "What\'s not being said?"'],['Create input structures','Retros, pre-mortems, anonymous channels. Make speaking up structurally easy.']]],
+  ['Stage 3 · Responding productively',[['Express appreciation','Thank the person, not just the idea. Acknowledge courage.'],['Destigmatise failure','Ask "what did we learn?" before "who\'s responsible?"'],['Sanction violations','Address disrespect promptly. Your silence endorses the behaviour.']]],
+];
+
+const PHRASES=[
+  ['Opening space','"There are areas where my knowledge is limited — I need you to bring your insights."'],
+  ['Opening space','"What am I overlooking? What\'s not being said that needs to be heard?"'],
+  ['Inviting honesty','"Can you help me understand this from your perspective? I want to learn, not just tell."'],
+  ['Inviting honesty','"How can we be open about challenges and gaps, with respect for one another?"'],
+  ['After something goes wrong','"Thank you for being open about this. That took courage. I\'m here for you."'],
+  ['After something goes wrong','"What else can I learn from you? What support do you need right now?"'],
+  ['Setting a boundary','"I\'ve noticed something that feels like a deviation from how we treat each other. Can we talk?"'],
+  ['If you feel unsafe','"I want to make sure you\'re okay with how I\'m approaching you. Feel free to tell me if not."'],
+];
+
+function toolkit(){
+  const cols=STAGES.map(([t,items])=>`<div class="tc"><div class="tct">${t}</div>${items.map(([n,d])=>`<div class="ti"><div class="tit">${n}</div><div class="tid">${d}</div></div>`).join('')}</div>`).join('');
+  const phrases=PHRASES.map(([ctx,p])=>`<div class="pi"><div class="pc">${ctx}</div>${p}</div>`).join('');
+  return hdr('Module 05 · Leader\'s Toolkit','Three moves, every day',15)
+    +fac('Hand out Toolkit Stage and Phrase cards. 3 minutes to read then identify one phrase usable <em>this week.</em> Each person says their phrase out loud with the <em>when.</em> <strong>Make them say it verbatim</strong> — awkwardness equals learning.')
+    +`<div class="g3" style="margin-bottom:28px">${cols}</div><div class="sh">Phrase bank — say these verbatim</div><div class="pg">${phrases}</div>`;
+}
+
+const WTDW_DATA=[
+  ['🗣','wsp','Someone is afraid to speak up in meetings',
+   ['<strong>Before:</strong> Tell them privately their view matters and you\'d like to hear it','<strong>In the meeting:</strong> Create a pause — "I\'d love your take on this"','<strong>When they speak:</strong> Build on their point — don\'t move past it silently','<strong>After:</strong> Thank them privately; acknowledge what changed'],
+   '"I\'d really value your perspective here — I know you\'ve been thinking about this."'],
+  ['🛡','wsu','You don\'t feel safe with a colleague or leader',
+   ['<strong>Trust your instincts:</strong> Your feelings are valid data — don\'t dismiss them','<strong>Name it clearly:</strong> Communicate your boundary directly; they may not know','<strong>Be firm:</strong> "I need us to interact differently. Specifically: [behaviour]"','<strong>Escalate if needed:</strong> Reach out to a confidential counsellor or third party'],
+   '"If there\'s something uncomfortable about how I\'m approaching you, please tell me."'],
+  ['👁','wwit','You witness someone being dismissed or shut down',
+   ['<strong>In the moment:</strong> Amplify — "I want to make sure we heard what [name] said"','<strong>Name it:</strong> "That idea didn\'t get much space — can we go back?"','<strong>Check in privately:</strong> After, acknowledge what you saw','<strong>Address the dismisser:</strong> Later, privately — "That may have landed differently than intended"'],
+   '"I think we should go back to what [name] raised — I don\'t think we fully explored it."'],
+  ['⚠️','wmis','You or your team made a significant mistake',
+   ['<strong>Name it first:</strong> Acknowledge clearly without minimising','<strong>Share what you learned:</strong> "Here\'s what I now understand that I didn\'t before"','<strong>Avoid blame spirals:</strong> Move from "who did this" to "what in our system allowed this"','<strong>Make the fix visible:</strong> Communicate what changes — speaking up had an effect'],
+   '"I made a mistake here. I want to be transparent and share what I\'ve learned."'],
+  ['🔕','wdis','Your concern or idea was dismissed',
+   ['<strong>Don\'t self-censor next time:</strong> One dismissal isn\'t a verdict — it\'s data about that moment','<strong>Try a different channel:</strong> Write it up; raise it in a 1:1 first','<strong>Name the pattern:</strong> "I\'ve raised this a few times — can we discuss why?"','<strong>Enlist an ally:</strong> Ask a respected colleague to vouch for the idea'],
+   '"I want to make sure I\'ve been heard. Can I share my concern once more with more context?"'],
+  ['💬','wfb','Someone asks for honest feedback but seems defensive',
+   ['<strong>Honour the request:</strong> They asked — give something genuinely useful, not just comfortable','<strong>Lead with care:</strong> "I want to give you something useful, not just comfortable"','<strong>Be specific:</strong> Specific behaviour in a specific situation — not a character judgment','<strong>Check the landing:</strong> "How is that landing? Am I being helpful, or just critical?"'],
+   '"I\'m going to be honest because I think it serves you — and I\'ll check how it lands as I go."'],
+];
+
+function wtdw(){
+  const cards=WTDW_DATA.map(([ico,bg,sit,steps,phrase])=>
+    `<div class="wc"><div class="wch ${bg}"><div class="wi2">${ico}</div><div class="wst">${sit}</div></div><div class="wcb"><ul class="wsl">${steps.map(s=>`<li>${s}</li>`).join('')}</ul><div class="wph">${phrase}</div></div></div>`
+  ).join('');
+  return hdr('Module 06 · Applied Practice','What to do when…',15)
+    +fac('Hand one situation card per person or pair. 2 minutes to read, identify the hardest step. Share one insight per table. <strong>Push for behavioural specificity</strong> — not "be more open" but "say these exact words in this exact moment."')
+    +`<div class="wg2">${cards}</div>`;
+}
+
+function scenario(){
+  return hdr('Module 07 · Scenario Game','What would you do?',15)
+    +fac('Hand out the Scenario card. Each person <strong>writes privately first</strong> (1 min). Share around the table (5 min). Agree the best response (2 min). <strong>Do not reveal the debrief until after discussion.</strong> If teams agree too fast, ask: "What would the senior architect be feeling right now?"')
+    +`<div class="sb"><div class="stag">The scenario</div><div class="stxt">Your team has been building a product feature for <em>6 weeks</em>. Two days before launch, a junior developer pulls you aside:<br><br><em>"I think there's a serious flaw in our architecture. I mentioned it in week 2 but nobody responded. I'm worried it could cause data loss — but I'm probably wrong. I don't want to delay everything over my gut feeling."</em><br><br>The senior architect overhears: <em>"We've been over this. It's fine. We're launching on Friday."</em></div><div class="sq">You are the team lead. What do you do?</div></div>
+    <div class="sh">Debrief guide — reveal after discussion</div>
+    <div class="dg">
+      <div class="dc wh"><div class="dct">What just happened?</div>
+        <div class="dp">A junior voice raised a concern twice — not heard either time</div>
+        <div class="dp">Seniority silenced a potentially valid risk signal</div>
+        <div class="dp">Launch pressure outweighed safety consideration</div>
+        <div class="dp">The junior pre-emptively minimised their own concern ("I'm probably wrong")</div>
+        <div class="dp">This is the Boeing pattern in miniature</div>
+      </div>
+      <div class="dc sh2"><div class="dct">What should happen?</div>
+        <div class="dp">Acknowledge: "Thank you — that took courage to raise again"</div>
+        <div class="dp">Create space: "We're examining this properly before we decide"</div>
+        <div class="dp">Reframe: "If wrong, delay a day. If right, prevent a crisis."</div>
+        <div class="dp">Address the architect: "I need us to look at this together"</div>
+        <div class="dp">Follow through: make reporting safe whatever the outcome</div>
+      </div>
+      <div class="dc em2"><div class="dct">What Edmondson says</div>
+        <div class="dp">"Interpersonal fear is the enemy of learning and safety." (2018)</div>
+        <div class="dp">The leader must model curiosity over certainty</div>
+        <div class="dp">Small acts of inclusion prevent large-scale failures</div>
+        <div class="dp">Silence ≠ agreement. Silence = data about the climate.</div>
+        <div class="dp">Stage 3: appreciate the voice, destigmatise the doubt</div>
+      </div>
+    </div><p class="sn">Edmondson (1999, 2018) · US House Committee Boeing Report (2020)</p>`;
+}
+
+function close(){
+  return hdr('Workshop Close','What will you do differently?',5)
+    +`<div class="cg">
+    <div class="cc2"><div class="cw">This week</div><div class="ca">Pick one phrase from the bank. Use it in a real meeting. Notice what changes.</div></div>
+    <div class="cc2"><div class="cw">This month</div><div class="ca">Run a retrospective using the 3-stage framework. Ask: "What's not being said?"</div></div>
+    <div class="cc2"><div class="cw">This quarter</div><div class="ca">Measure your team's PS with Edmondson's 7-question survey. Track the trend.</div></div></div>
+    <div class="eq"><div class="eqm">"</div><div class="eqt">The single most important thing a leader can do is model the behaviours they want to see. Not talk about them. Do them.</div><div class="eqa">Amy C. Edmondson · The Fearless Organization (2018)</div></div>
+    <p class="sn" style="text-align:center;margin-top:16px">Edmondson (1999) ASQ 44(2) · Edmondson (2018) The Fearless Organization · Google re:Work (2016) Project Aristotle · US House Committee (2020) Boeing 737 MAX Report</p>`;
+}
+
+// ── MODULE SWITCHING ──────────────────────────────────────
+function sm(i,btn){
+  if(i===7){document.getElementById('G').classList.remove('on');document.getElementById('L').classList.add('on');return}
+  document.querySelectorAll('.mp').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('m'+i).classList.add('on');
+  btn.classList.add('on');
+  document.getElementById('pf').style.width=((i+1)/8*100)+'%';
+  document.querySelector('.gc').scrollTop=0;
+}
+
+function go(){
+  document.getElementById('L').classList.remove('on');
+  document.getElementById('G').classList.add('on');
+  buildPanels();
+  injectLogo();
+}
+
+// ── TIMER ─────────────────────────────────────────────────
+let tSec=600,tRun=false,tInt=null;
+function openT(){document.getElementById('tmod').classList.add('on');updT()}
+function closeT(){document.getElementById('tmod').classList.remove('on')}
+function setT(m){tSec=m*60;if(tRun){clearInterval(tInt);tRun=false;document.getElementById('ttog').textContent='Start'}updT()}
+function togT(){
+  if(tRun){clearInterval(tInt);tRun=false;document.getElementById('ttog').textContent='Resume'}
+  else{tRun=true;document.getElementById('ttog').textContent='Pause';
+    tInt=setInterval(()=>{
+      if(tSec>0){tSec--;updT();const m=Math.floor(tSec/60),s=tSec%60;document.getElementById('tmr').textContent='⏱ '+pad(m)+':'+pad(s)}
+      else{clearInterval(tInt);tRun=false;document.getElementById('tdisp').classList.add('done');document.getElementById('ttog').textContent='Start'}
+    },1000)}
+}
+function resT(){clearInterval(tInt);tRun=false;tSec=600;document.getElementById('tdisp').classList.remove('done');document.getElementById('ttog').textContent='Start';updT()}
+function updT(){const m=Math.floor(tSec/60),s=tSec%60;document.getElementById('tdisp').textContent=pad(m)+':'+pad(s)}
+function pad(n){return String(n).padStart(2,'0')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeT()});
+
+// ── PRINT CARD GENERATOR ──────────────────────────────────
+function mkA5(stripe,typeHtml,body,foot){
+  return`<div class="a5"><div class="a5s ${stripe}"></div><div class="a5b"><div class="a5logo"><svg viewBox="0 0 708 238" fill="none">${LP}</svg></div><div class="a5ty">${typeHtml}</div>${body}</div><div class="a5f"><span>Psychological Safety Workshop · Xebia</span><span>${foot}</span></div></div>`;
+}
+function mythPrint([ans,stmt,expl],i){
+  const sc=ans==='TRUE'?'st':ans==='FALSE'?'sf':'sd';
+  const tc=ans==='TRUE'?'tyt':ans==='FALSE'?'tyf':'tyd';
+  return mkA5(sc,`<span class="${tc}">Statement Card</span>`,`<div class="a5nu">${String(i+1).padStart(2,'0')}</div><div class="a5st">${stmt}</div><div class="a5ab"><div class="a5al ${tc}">Answer: ${ans}</div><div class="a5at">${expl}</div></div>`,`Myth-Busting ${i+1} / 12`);
+}
+
+function buildPrintCards(){
+  let h='';
+  // Warm-up
+  h+=mkA5('st','<span class="tyt">Warm-Up · Positive</span>',`<div class="a5nu">+</div><div class="a5st">The last time I let people know I don't have all the answers…</div><div class="a5ab"><div class="a5al tyt">Pair share prompt</div><div class="a5at">What was the situation? What happened? What would you do the same — or differently?</div></div>`,'Warm-Up Card');
+  h+=mkA5('sf','<span class="tyf">Warm-Up · Reflection</span>',`<div class="a5nu">−</div><div class="a5st">The last time I did not speak up when I should have…</div><div class="a5ab"><div class="a5al tyf">Pair share prompt</div><div class="a5at">What stopped you? What was the cost of silence? What made it feel unsafe?</div></div>`,'Warm-Up Card');
+  // Myths
+  MYTHS.forEach((m,i)=>h+=mythPrint(m,i));
+  // Case Boeing
+  h+=mkA5('sbo','<span class="tyf">Case Study 01 · Safety Culture Failure</span>',
+    `<div class="csh">Boeing 737 MAX</div><div class="csi2">2018–2019 · 346 lives lost · $20B+</div><div class="csl">What happened</div><div class="csp">MCAS software activated erroneously; engineers flagged concerns before both crashes</div><div class="csp">Culture of "don't bring bad news upward" suppressed all safety signals</div><div class="csp">Competitive pressure to match Airbus A320neo prioritised schedule over safety review</div><div class="csl">Consequence</div><div class="csp">US House Committee (2020): "a culture of concealment" and "series of failures"</div><div class="cle lbo">Silence was mistaken for agreement. Fear silenced the experts who knew the risk.</div><div class="csrc">Source: US House Committee on Transportation & Infrastructure, Final Report, Sept 2020</div>`,
+    'Case Study · Boeing');
+  // Case Hospital
+  h+=mkA5('sho','<span class="tyt">Case Study 02 · The Research That Started It All</span>',
+    `<div class="csh">Edmondson's Hospital Study</div><div class="csi2">Harvard Business School · ASQ 44(2) · 1999</div><div class="csl">Research question</div><div class="csp">Do higher-performing teams make fewer medication errors?</div><div class="csl">Surprising finding</div><div class="csp">Better teams reported MORE errors — not fewer</div><div class="csp">Reason: safer teams reported honestly without fear of blame or punishment</div><div class="csp">Low-PS teams hid mistakes; high-PS teams used errors as learning signals</div><div class="cle lho">Reporting errors = safety signal. Silence about errors = danger signal.</div><div class="csrc">Edmondson, A.C. (1999). Psychological Safety and Learning Behavior in Work Teams. ASQ, 44(2).</div>`,
+    'Case Study · Hospital Study');
+  // Zone cards
+  const ZONE_PRINT=[
+    ['szl','#2D0E2E','#E331D0','tyv','Learning Zone ✦','High Safety · High Standards','People speak candidly, challenge ideas, report concerns — all without fear. Safety amplifies performance. This is Edmondson\'s goal.'],
+    ['sza','#2D1208','#F87171','tyf','Anxiety Zone','High Standards · Low Safety','People work hard but hide mistakes. Risk signals go unreported. Burnout is high. Boeing lived here.'],
+    ['szc','#0A1A0A','#34D399','tyt','Comfort Zone','High Safety · Low Standards','People feel safe but there\'s no edge. Warm relationships, mediocre performance. The "nice-but-not-effective" trap.'],
+    ['szap','#111111','#9CA3AF','','Apathy Zone','Low Safety · Low Standards','Nobody cares enough to speak up or try hard. The most difficult zone to recover from.'],
+  ];
+  ZONE_PRINT.forEach(([sc,bg,nc,tc,name,axes,desc])=>{
+    h+=`<div class="a5" style="background:${bg}"><div class="a5s ${sc}"></div><div class="a5b"><div class="a5logo"><svg viewBox="0 0 708 238" fill="none">${LP}</svg></div><div class="a5ty ${tc}">Zone Card · Edmondson's Matrix</div><div style="font-size:26pt;font-weight:200;color:${nc};margin-bottom:2mm">${name}</div><div class="zph">${axes}</div><div style="font-size:10pt;font-weight:300;line-height:1.7;color:rgba(255,255,255,.8);flex:1">${desc}</div></div><div class="a5f"><span>Psychological Safety Workshop · Xebia</span><span>Zone Card · ${name}</span></div></div>`;
+  });
+  // Toolkit
+  STAGES.forEach(([title,items],i)=>{
+    const body=`<div style="font-size:20pt;font-weight:200;color:white;margin-bottom:5mm">${title}</div><div style="flex:1">${items.map(([n,d])=>`<div style="margin-bottom:3.5mm;padding-bottom:3.5mm;border-bottom:.4pt solid rgba(255,255,255,.1)"><div style="font-size:9.5pt;font-weight:600;color:#B75EB8;margin-bottom:1mm">${n}</div><div style="font-size:8pt;color:rgba(255,255,255,.6);line-height:1.5;font-style:italic">${d}</div></div>`).join('')}</div>`;
+    h+=mkA5('stk',`<span class="tyv">Leader's Toolkit · Stage ${i+1} of 3</span>`,body,`Toolkit Card ${i+1} / 3`);
+  });
+  // WTDW
+  WTDW_DATA.forEach(([ico,,sit,steps,phrase],i)=>{
+    h+=mkA5('swt',`<span class="tyb">What To Do When · Situation ${i+1}</span>`,
+      `<div class="wtu">${ico} &nbsp;${sit}</div><div>${steps.map(s=>`<div class="wtp">${s}</div>`).join('')}</div><div class="wtph">${phrase}</div>`,
+      `What To Do When ${i+1} / 6`);
+  });
+  // Scenario
+  h+=mkA5('ssc','<span class="tyv">Scenario Card · Module 07</span>',
+    `<div style="font-size:7pt;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:rgba(131,27,132,.8);margin-bottom:4mm">The Scenario</div><div style="font-size:9.5pt;font-weight:300;line-height:1.75;color:rgba(255,255,255,.85);flex:1">Your team has been building a feature for 6 weeks. Two days before launch a junior developer says:<br><br><em style="color:rgba(183,94,184,.9)">"I think there's a serious flaw in our architecture. I mentioned it in week 2 but nobody responded. I'm worried it could cause data loss — but I'm probably wrong."</em><br><br>Senior architect overhears: <em style="color:rgba(183,94,184,.9)">"We've been over this. It's fine. We're launching Friday."</em></div><div style="margin-top:5mm;padding:4mm 5mm;background:rgba(131,27,132,.25);font-size:11pt;font-weight:600;color:white;line-height:1.4">You are the team lead. What do you do?</div>`,
+    'Scenario Card');
+
+  document.getElementById('printSection').innerHTML=h;
+}
+
+function doPrint(){buildPrintCards();setTimeout(()=>window.print(),60)}
+</script>
+</body>
+</html>

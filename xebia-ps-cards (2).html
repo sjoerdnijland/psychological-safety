@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Xebia PS Workshop — Print Cards</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #e8e8e8; color: #1a0027; overflow: hidden; }
+
+/* VIEWER */
+#viewer { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+
+/* A5 card display */
+.a5-wrap { position: relative; }
+.a5 {
+  width: 148mm; height: 210mm;
+  display: flex; flex-direction: column;
+  color: #1a0027; overflow: hidden;
+  box-shadow: 0 8px 40px rgba(0,0,0,.15);
+}
+
+.stripe { height: 7mm; width: 100%; flex-shrink: 0; }
+.body { flex: 1; padding: 9mm 11mm; display: flex; flex-direction: column; overflow: hidden; }
+.foot { padding: 3mm 11mm; font-size: 10.5pt; display: flex; justify-content: space-between; border-top: .4pt solid rgba(255,255,255,.12); flex-shrink: 0; color: rgba(20,0,39,.25); }
+
+.logo { margin-bottom: 5mm; }
+.logo svg { width: 42px; height: auto; display: block; }
+.type { font-size: 10.5pt; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; margin-bottom: 4mm; opacity: .75; }
+.sub { font-size: 10pt; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 4mm; }
+.flex1 { flex: 1; overflow: hidden; }
+
+/* Shared content elements */
+.num { font-size: 40pt; font-weight: 200; line-height: 1; margin-bottom: 1.5mm; opacity: .16; color: #1a0027; }
+.statement { font-size: 17pt; font-weight: 300; line-height: 1.3; color: #1a0027; flex: 1; }
+.answer-bar { margin-top: auto; padding-top: 5mm; border-top: .4pt solid rgba(255,255,255,.14); flex-shrink: 0; }
+.answer-label { font-size: 10.5pt; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; margin-bottom: 1.5mm; }
+.answer-text { font-size: 10pt; color: rgba(20,0,39,.55); line-height: 1.5; font-style: italic; }
+
+.listrow { padding: 3mm 0 3mm 9pt; border-bottom: .4pt solid rgba(20,0,39,.1); position: relative; font-size: 10pt; color: rgba(20,0,39,.82); line-height: 1.4; }
+.listrow span { position: absolute; left: 0; font-size: 10pt; }
+
+.pt { font-size: 10pt; color: rgba(20,0,39,.8); line-height: 1.5; margin-bottom: 1.5mm; padding-left: 8pt; position: relative; }
+.pt::before { content: '▸'; position: absolute; left: 0; opacity: .45; font-size: 10pt; top: 1pt; }
+.pt strong { color: #1a0027; }
+
+.sl { font-size: 10pt; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: rgba(20,0,39,.35); margin: 3.5mm 0 1.5mm; }
+
+.case-title { font-size: 19pt; font-weight: 300; line-height: 1.1; margin-bottom: 2mm; }
+.case-sub { font-size: 10.5pt; color: rgba(20,0,39,.45); line-height: 1.5; margin-bottom: 4mm; font-style: italic; }
+.lesson { margin-top: 3mm; padding: 3mm 4.5mm; border-left: 3pt solid; font-size: 10pt; font-style: italic; font-weight: 500; line-height: 1.5; flex-shrink: 0; }
+.red-lesson { border-color: #F87171; color: #FCA5A5; background: rgba(200,50,50,.15); }
+.green-lesson { border-color: #34D399; color: #6EE7B7; background: rgba(0,150,80,.12); }
+.source { font-size: 10pt; color: rgba(20,0,39,.25); font-style: italic; margin-top: 2mm; flex-shrink: 0; }
+
+/* Myth */
+.myth-row { display: flex; align-items: flex-start; gap: 2mm; padding: 2.2mm 0; border-bottom: .4pt solid rgba(20,0,39,.09); font-size: 10pt; color: rgba(20,0,39,.78); line-height: 1.35; }
+.myth-num { color: rgba(192,132,252,.5); font-weight: 700; font-size: 10.5pt; width: 6mm; flex-shrink: 0; padding-top: 0.3mm; }
+.myth-txt { flex: 1; }
+.myth-vote { flex-shrink: 0; font-size: 10.5pt; letter-spacing: .05em; color: rgba(20,0,39,.25); padding-top: 0.3mm; white-space: nowrap; }
+.ans-row { display: flex; align-items: flex-start; gap: 2mm; padding: 2mm 0; border-bottom: .4pt solid rgba(20,0,39,.09); font-size: 10.5pt; line-height: 1.35; }
+.ans-num { color: rgba(192,132,252,.45); font-weight: 700; font-size: 10pt; width: 5mm; flex-shrink: 0; padding-top: 0.3mm; }
+.ans-label { font-size: 10pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; width: 22mm; flex-shrink: 0; padding-top: 0.3mm; }
+.ans-txt { flex: 1; color: rgba(20,0,39,.55); font-size: 10pt; font-style: italic; }
+
+/* Zone */
+.zone-name { font-size: 26pt; font-weight: 200; line-height: 1; margin-bottom: 2mm; }
+.zone-axes { font-size: 10.5pt; letter-spacing: .14em; text-transform: uppercase; color: rgba(20,0,39,.35); margin-bottom: 4mm; }
+.zone-desc { font-size: 10.5pt; font-weight: 300; line-height: 1.6; color: rgba(20,0,39,.8); margin-bottom: 4mm; }
+.discuss-box { margin-top: auto; padding: 3.5mm 5mm; border-left: 2pt solid rgba(20,0,39,.18); font-size: 10pt; font-style: italic; color: rgba(20,0,39,.45); line-height: 1.5; flex-shrink: 0; }
+
+/* Toolkit */
+.tk-stage { font-size: 10.5pt; font-weight: 300; font-style: italic; color: rgba(20,0,39,.55); margin-bottom: 5mm; line-height: 1.5; flex-shrink: 0; }
+.tk-item { margin-bottom: 4mm; padding-bottom: 4mm; border-bottom: .4pt solid rgba(20,0,39,.1); }
+.tk-item:last-child { border-bottom: none; margin-bottom: 0; }
+.tk-title { font-size: 10.5pt; font-weight: 600; color: #B75EB8; margin-bottom: 1mm; }
+.tk-desc { font-size: 10pt; color: rgba(20,0,39,.6); line-height: 1.5; }
+.tk-ex { font-size: 10.5pt; font-style: italic; color: rgba(20,0,39,.4); margin-top: 1.5mm; padding-left: 8pt; border-left: 1.5pt solid rgba(131,27,132,.4); line-height: 1.4; }
+
+/* WTDW */
+.wtdw-sit { font-size: 12.5pt; font-weight: 300; line-height: 1.3; color: #1a0027; margin-bottom: 4mm; flex-shrink: 0; }
+.phrase-box { margin-top: auto; padding: 3mm 4mm; background: rgba(131,27,132,.08); font-size: 10.5pt; font-style: italic; color: rgba(20,0,39,.7); line-height: 1.5; border-left: 2pt solid #831B84; flex-shrink: 0; }
+
+/* Scenario */
+.sc-theme { font-size: 10pt; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 4mm; flex-shrink: 0; }
+.sc-text { font-size: 10pt; font-weight: 300; line-height: 1.75; color: rgba(20,0,39,.85); }
+.sc-text .hi { font-style: normal; color: #B75EB8; }
+.sc-text .quote { color: rgba(183,94,184,.85); }
+.sc-q { margin-top: 4mm; padding: 3.5mm 5mm; background: rgba(131,27,132,.08); font-size: 10.5pt; font-weight: 500; color: #1a0027; line-height: 1.4; flex-shrink: 0; }
+
+/* CONTROLS */
+#controls {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  display: flex; align-items: center; justify-content: center; gap: 16px;
+  padding: 18px 24px;
+  background: linear-gradient(transparent, rgba(220,220,220,.98));
+}
+#counter { font-size: 12px; color: rgba(20,0,39,.4); letter-spacing: .1em; min-width: 80px; text-align: center; }
+.ctrl-btn {
+  padding: 10px 28px; background: rgba(131,27,132,.15); color: #1a0027;
+  font-family: inherit; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+  border: 1px solid rgba(131,27,132,.5); cursor: pointer; transition: background .15s;
+}
+.ctrl-btn:hover { background: rgba(131,27,132,.7); }
+.ctrl-btn:disabled { opacity: .2; cursor: default; }
+.ctrl-btn.print { background: rgba(255,255,255,.08); border-color: rgba(20,0,39,.15); }
+.ctrl-btn.print:hover { background: rgba(255,255,255,.18); }
+
+@media print {
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  html, body { overflow: visible; background: white; }
+  #controls { display: none !important; }
+  #viewer { position: static; display: block; }
+  .a5-wrap { display: block; }
+  .a5 { box-shadow: none; page-break-after: always; break-after: page; page-break-inside: avoid; margin: 0; }
+}
+</style>
+</head>
+<body>
+<div id="viewer"><div class="a5-wrap" id="cardWrap"></div></div>
+<div id="controls">
+  <button class="ctrl-btn" id="prevBtn" onclick="nav(-1)" disabled>← Prev</button>
+  <span id="counter">1 / 26</span>
+  <button class="ctrl-btn" id="nextBtn" onclick="nav(1)">Next →</button>
+  <button class="ctrl-btn print" onclick="window.print()">⎙ Print this card</button>
+</div>
+<script>
+const CARDS = [
+`<div class="a5" style="background:#ffffff">
+  <div class="stripe" style="background:#10B981"></div>
+  <div class="body">
+    <div class="logo"><svg viewBox="0 0 708 238" fill="none"><path d="M342.7 108.7H276.2c4-15.1 17.9-25.1 32.8-25.1 17.9 0 29.8 10 33.8 25.1zm-66.5 23.1h97.3v-6c0-16.1-3-29.1-11.9-40.2C348.7 67.6 328.8 57.5 309 57.5c-16.9 0-32.8 8-44.7 20.1-12 12-17.9 27.1-17.9 44.2 0 16 6.9 33.1 17.9 45.1 12.9 13.1 27.8 18 45.6 18 26.8 0 47.6-15 57.6-42.2h-30.8c-6 10-16.9 15-28.8 15-16.9 2-29.8-9-31.8-26.1zM417.1 123.8c0-21.1 14.9-37.1 34.7-37.1s34.7 17.1 34.7 36.1c0 20.1-14.9 36.1-36.7 36.1-16.9 1-32.7-15.1-32.7-35.1zm-1-52.2V22.4h-27.8V184h27.8v-10c11.9 9 22.8 13 37.7 13 15.9 0 28.8-5 39.7-14 14.9-13 22.8-31 22.8-50.2 0-18.1-7.9-35.1-20.8-48.2-11.9-11-25.9-16-41.7-16-14.9 0-26.8 4-37.7 13zm120.1-9H563V185h-26.8V62.6zm0-40.2H563v27h-26.8V22.4zM609.7 121.8c0-20.1 15.9-35.1 34.7-35.1s33.7 16 33.7 37.1c0 19-15.9 35-33.7 35-18.8-1-34.7-16-34.7-35zm71.4 63.2H708V62.6h-26.8v14c-8-12-20.9-18-37.7-18-17.8 0-32.7 6-44.6 19.1-11.9 12-17.9 28-17.9 45 0 37.2 26.8 64.2 62.5 64.2 18.8 0 30.7-5 37.7-18v16z" fill="#150027"/><path d="M1.3 237.3H74.7l79.4-80.3 79.4 80.3h74.4L191.8 118.8 309 .3h-74.5l-80.4 81.3L73.7.3H.3l117.1 118.5L1.3 237.3z" fill="#150027"/></svg></div>
+    <div class="type" style="color:#6EE7B7">Warm-Up · The last time I did this well…</div>
+    <div class="sub" style="color:rgba(52,211,153,.55)">Pick one that resonates with a recent experience</div>
+    <div class="flex1"><div class="listrow"><span style="color:#34D399">▸</span>Let people know I don't have all the answers</div><div class="listrow"><span style="color:#34D399">▸</span>Asked about someone else's perspective first</div><div class="listrow"><span style="color:#34D399">▸</span>Expressed that what someone said really mattered</div><div class="listrow"><span style="color:#34D399">▸</span>Asked for feedback that was critical of me</div><div class="listrow"><span style="color:#34D399">▸</span>Admitted a mistake and shared what I learned</div><div class="listrow"><span style="color:#34D399">▸</span>Made someone else's argument stronger at my expense</div></div>
+    <div class="answer-bar">
+      <div class="answer-label" style="color:#6EE7B7">Pair share prompt</div>
+      <div class="answer-text">Tell your partner: what was the situation, and what made that moment work?</div>
+    </div>
+  </div>
+  <div class="foot">
+    <span>Psychological Safety Workshop · Xebia</span>
+    <span>Warm-Up · Did well</span>
+  </div>
+</div>`,
+`<div class="a5" style="background:#ffffff">
+  <div class="stripe" style="background:#EF4444"></div>
+  <div class="body">
+    <div class="logo"><svg viewBox="0 0 708 238" fill="none"><path d="M342.7 108.7H276.2c4-15.1 17.9-25.1 32.8-25.1 17.9 0 29.8 10 33.8 25.1zm-66.5 23.1h97.3v-6c0-16.1-3-29.1-11.9-40.2C348.7 67.6 328.8 57.5 309 57.5c-16.9 0-32.8 8-44.7 20.1-12 12-17.9 27.1-17.9 44.2 0 16 6.9 33.1 17.9 45.1 12.9 13.1 27.8 18 45.6 18 26.8 0 47.6-15 57.6-42.2h-30.8c-6 10-16.9 15-28.8 15-16.9 2-29.8-9-31.8-26.1zM417.1 123.8c0-21.1 14.9-37.1 34.7-37.1s34.7 17.1 34.7 36.1c0 20.1-14.9 36.1-36.7 36.1-16.9 1-32.7-15.1-32.7-35.1zm-1-52.2V22.4h-27.8V184h27.8v-10c11.9 9 22.8 13 37.7 13 15.9 0 28.8-5 39.7-14 14.9-13 22.8-31 22.8-50.2 0-18.1-7.9-35.1-20.8-48.2-11.9-11-25.9-16-41.7-16-14.9 0-26.8 4-37.7 13zm120.1-9H563V185h-26.8V62.6zm0-40.2H563v27h-26.8V22.4zM609.7 121.8c0-20.1 15.9-35.1 34.7-35.1s33.7 16 33.7 37.1c0 19-15.9 35-33.7 35-18.8-1-34.7-16-34.7-35zm71.4 63.2H708V62.6h-26.8v14c-8-12-20.9-18-37.7-18-17.8 0-32.7 6-44.6 19.1-11.9 12-17.9 28-17.9 45 0 37.2 26.8 64.2 62.5 64.2 18.8 0 30.7-5 37.7-18v16z" fill="#150027"/><path d="M1.3 237.3H74.7l79.4-80.3 79.4 80.3h74.4L191.8 118.8 309 .3h-74.5l-80.4 81.3L73.7.3H.3l117.1 118.5L1.3 237.3z" fill="#150027"/></svg></div>
+    <div class="type" style="color:#FCA5A5">Warm-Up · The last time I fell short…</div>
+    <div class="sub" style="color:rgba(248,113,113,.55)">Pick one that resonates with a recent experience</div>
+    <div class="flex1"><div class="listrow"><span style="color:#F87171">▸</span>Left someone feeling unheard or disrespected</div><div class="listrow"><span style="color:#F87171">▸</span>Someone felt bad after an interaction with me</div><div class="listrow"><span style="color:#F87171">▸</span>Didn't treat someone as a capable individual</div><div class="listrow"><span style="color:#F87171">▸</span>Said something disrespectful behind someone's back</div><div class="listrow"><span style="color:#F87171">▸</span>Did not speak up when I should have</div><div class="listrow"><span style="color:#F87171">▸</span>Left it too long before apologising</div></div>
+    <div class="answer-bar">
+      <div class="answer-label" style="color:#FCA5A5">Pair share prompt</div>
+      <div class="answer-text">Tell your partner: what happened, and what you wish had been different?</div>
+    </div>
+  </div>
+  <div class="foot">
+    <span>Psychological Safety Workshop · Xebia</span>
+    <span>Warm-Up · Fell short</span>
+  </div>
+</div>`,
+`<div class="a5" style="background:#ffffff">
+  <div class="stripe" style="background:#831B84"></div>
+  <div class="body">
+    <div class="logo"><svg viewBox="0 0 708 238" fill="none"><path d="M342.7 108.7H276.2c4-15.1 17.9-25.1 32.8-25.1 17.9 0 29.8 10 33.8 25.1zm-66.5 23.1h97.3v-6c0-16.1-3-29.1-11.9-40.2C348.7 67.6 328.8 57.5 309 57.5c-16.9 0-32.8 8-44.7 20.1-12 12-17.9 27.1-17.9 44.2 0 16 6.9 33.1 17.9 45.1 12.9 13.1 27.8 18 45.6 18 26.8 0 47.6-15 57.6-42.2h-30.8c-6 10-16.9 15-28.8 15-16.9 2-29.8-9-31.8-26.1zM417.1 123.8c0-21.1 14.9-37.1 34.7-37.1s34.7 17.1 34.7 36.1c0 20.1-14.9 36.1-36.7 36.1-16.9 1-32.7-15.1-32.7-35.1zm-1-52.2V22.4h-27.8V184h27.8v-10c11.9 9 22.8 13 37.7 13 15.9 0 28.8-5 39.7-14 14.9-13 22.8-31 22.8-50.2 0-18.1-7.9-35.1-20.8-48.2-11.9-11-25.9-16-41.7-16-14.9 0-26.8 4-37.7 13zm120.1-9H563V185h-26.8V62.6zm0-40.2H563v27h-26.8V22.4zM609.7 121.8c0-20.1 15.9-35.1 34.7-35.1s33.7 16 33.7 37.1c0 19-15.9 35-33.7 35-18.8-1-34.7-16-34.7-35zm71.4 63.2H708V62.6h-26.8v14c-8-12-20.9-18-37.7-18-17.8 0-32.7 6-44.6 19.1-11.9 12-17.9 28-17.9 45 0 37.2 26.8 64.2 62.5 64.2 18.8 0 30.7-5 37.7-18v16z" fill="#150027"/><path d="M1.3 237.3H74.7l79.4-80.3 79.4 80.3h74.4L191.8 118.8 309 .3h-74.5l-80.4 81.3L73.7.3H.3l117.1 118.5L1.3 237.3z" fill="#150027"/></svg></div>
+    <div class="type" style="color:#C084FC">Myth-Busting · Vote before you flip</div>
+    <div class="sub" style="color:rgba(192,132,252,.55)">For each statement, vote: True · False · It Depends — then discuss</div>
+    <div class="flex1"><div class="myth-row"><span class="myth-num">1</span><span class="myth-txt">Psychological safety means everyone is always comfortable.</span><span class="myth-vote">T &nbsp;/&nbsp; F &nbsp;/&nbsp; ?</span></div><div class="myth-row"><span class="myth-num">2</span><span class="myth-txt">PS is the #1 predictor of team performance (Google, 2016).</span><span class="myth-vote">T &nbsp;/&nbsp; F &nbsp;/&nbsp; ?</span></div><div class="myth-row"><span class="myth-num">3</span><span class="myth-txt">A psychologically safe team never has conflict.</span><span class="myth-vote">T &nbsp;/&nbsp; F &nbsp;/&nbsp; ?</span></div><div class="myth-row"><span class="myth-num">4</span><span class="myth-txt">Only leaders can create psychological safety.</span><span class="myth-vote">T &nbsp;/&nbsp; F &nbsp;/&nbsp; ?</span></div><div class="myth-row"><span class="myth-num">5</span><span class="myth-txt">Admitting you don't know something builds psychological safety.</span><span class="myth-vote">T &nbsp;/&nbsp; F &nbsp;/&nbsp; ?</span></div><div class="myth-row"><span class="myth-num">6</span><span class="myth-txt">You can accurately measure PS with a survey.</span><span class="myth-vote">T &nbsp;/&nbsp; F &nbsp;/&nbsp; ?</span></div><div class="myth-row"><span class="myth-num">7</span><span class="myth-txt">PS means people feel safe to take interpersonal risks at work.</span><span class="myth-vote">T &nbsp;/&nbsp; F &nbsp;/&nbsp; ?</span></div><div class="myth-row"><span class="myth-num">8</span><span class="myth-txt">Psychological safety is the same as trust.</span><span class="myth-vote">T &nbsp;/&nbsp; F &nbsp;/&nbsp; ?</span></div><div class="myth-row"><span class="myth-num">9</span><span class="myth-txt">A team can have high PS but still underperform.</span><span class="myth-vote">T &nbsp;/&nbsp; F &nbsp;/&nbsp; ?</span></div><div class="myth-row"><span class="myth-num">10</span><span class="myth-txt">Silence in a meeting usually means agreement.</span><span class="myth-vote">T &nbsp;/&nbsp; F &nbsp;/&nbsp; ?</span></div><div class="myth-row"><span class="myth-num">11</span><span class="myth-txt">High performance and psychological safety are opposites.</span><span class="myth-vote">T &nbsp;/&nbsp; F &nbsp;/&nbsp; ?</span></div><div class="myth-row"><span class="myth-num">12</span><span class="myth-txt">PS, once built, maintains itself automatically.</span><span class="myth-vote">T &nbsp;/&nbsp; F &nbsp;/&nbsp; ?</span></div></div>
+  </div>
+  <div class="foot">
+    <span>Psychological Safety Workshop · Xebia</span>
+    <span>Myth-Busting · 12 Statements</span>
+  </div>
+</div>`,
+`<div class="a5" style="background:#ffffff">
+  <div class="stripe" style="background:#831B84"></div>
+  <div class="body">
+    <div class="logo"><svg viewBox="0 0 708 238" fill="none"><path d="M342.7 108.7H276.2c4-15.1 17.9-25.1 32.8-25.1 17.9 0 29.8 10 33.8 25.1zm-66.5 23.1h97.3v-6c0-16.1-3-29.1-11.9-40.2C348.7 67.6 328.8 57.5 309 57.5c-16.9 0-32.8 8-44.7 20.1-12 12-17.9 27.1-17.9 44.2 0 16 6.9 33.1 17.9 45.1 12.9 13.1 27.8 18 45.6 18 26.8 0 47.6-15 57.6-42.2h-30.8c-6 10-16.9 15-28.8 15-16.9 2-29.8-9-31.8-26.1zM417.1 123.8c0-21.1 14.9-37.1 34.7-37.1s34.7 17.1 34.7 36.1c0 20.1-14.9 36.1-36.7 36.1-16.9 1-32.7-15.1-32.7-35.1zm-1-52.2V22.4h-27.8V184h27.8v-10c11.9 9 22.8 13 37.7 13 15.9 0 28.8-5 39.7-14 14.9-13 22.8-31 22.8-50.2 0-18.1-7.9-35.1-20.8-48.2-11.9-11-25.9-16-41.7-16-14.9 0-26.8 4-37.7 13zm120.1-9H563V185h-26.8V62.6zm0-40.2H563v27h-26.8V22.4zM609.7 121.8c0-20.1 15.9-35.1 34.7-35.1s33.7 16 33.7 37.1c0 19-15.9 35-33.7 35-18.8-1-34.7-16-34.7-35zm71.4 63.2H708V62.6h-26.8v14c-8-12-20.9-18-37.7-18-17.8 0-32.7 6-44.6 19.1-11.9 12-17.9 28-17.9 45 0 37.2 26.8 64.2 62.5 64.2 18.8 0 30.7-5 37.7-18v16z" fill="#150027"/><path d="M1.3 237.3H74.7l79.4-80.3 79.4 80.3h74.4L191.8 118.8 309 .3h-74.5l-80.4 81.3L73.7.3H.3l117.1 118.5L1.3 237.3z" fill="#150027"/></svg></div>
+    <div class="type" style="color:#C084FC">Myth-Busting · Answer Key</div>
+    <div class="flex1"><div class="ans-row"><span class="ans-num">1</span><span class="ans-label" style="color:#FCA5A5">FALSE</span><span class="ans-txt">PS means safety to take risks — not absence of discomfort.</span></div><div class="ans-row"><span class="ans-num">2</span><span class="ans-label" style="color:#6EE7B7">TRUE</span><span class="ans-txt">Google's Project Aristotle: PS outranked all other factors.</span></div><div class="ans-row"><span class="ans-num">3</span><span class="ans-label" style="color:#FCA5A5">FALSE</span><span class="ans-txt">Safe teams have MORE productive conflict.</span></div><div class="ans-row"><span class="ans-num">4</span><span class="ans-label" style="color:#FCA5A5">FALSE</span><span class="ans-txt">Every team member creates or erodes PS with every interaction.</span></div><div class="ans-row"><span class="ans-num">5</span><span class="ans-label" style="color:#6EE7B7">TRUE</span><span class="ans-txt">Demonstrated humility is one of the strongest PS-building behaviours.</span></div><div class="ans-row"><span class="ans-num">6</span><span class="ans-label" style="color:#FCD34D">IT DEPENDS</span><span class="ans-txt">Survey is validated but PS changes between surveys.</span></div><div class="ans-row"><span class="ans-num">7</span><span class="ans-label" style="color:#6EE7B7">TRUE</span><span class="ans-txt">Edmondson (1999): 'safe for interpersonal risk taking.'</span></div><div class="ans-row"><span class="ans-num">8</span><span class="ans-label" style="color:#FCA5A5">FALSE</span><span class="ans-txt">Trust = individual belief. PS = group climate belief. Related but distinct.</span></div><div class="ans-row"><span class="ans-num">9</span><span class="ans-label" style="color:#6EE7B7">TRUE</span><span class="ans-txt">PS without high standards = Comfort Zone.</span></div><div class="ans-row"><span class="ans-num">10</span><span class="ans-label" style="color:#FCA5A5">FALSE</span><span class="ans-txt">Silence more likely signals fear than agreement.</span></div><div class="ans-row"><span class="ans-num">11</span><span class="ans-label" style="color:#FCA5A5">FALSE</span><span class="ans-txt">Safety + high standards = Learning Zone. PS amplifies performance.</span></div><div class="ans-row"><span class="ans-num">12</span><span class="ans-label" style="color:#FCA5A5">FALSE</span><span class="ans-txt">PS is built and eroded with every interaction.</span></div></div>
+  </div>
+  <div class="foot">
+    <span>Psychological Safety Workshop · Xebia</span>
+    <span>Myth-Busting · Answer Key</span>
+  </div>
+</div>`,
+`<div class="a5" style="background:#fff5f5">
+  <div class="stripe" style="background:#DC2626"></div>
+  <div class="body">
+    <div class="logo"><svg viewBox="0 0 708 238" fill="none"><path d="M342.7 108.7H276.2c4-15.1 17.9-25.1 32.8-25.1 17.9 0 29.8 10 33.8 25.1zm-66.5 23.1h97.3v-6c0-16.1-3-29.1-11.9-40.2C348.7 67.6 328.8 57.5 309 57.5c-16.9 0-32.8 8-44.7 20.1-12 12-17.9 27.1-17.9 44.2 0 16 6.9 33.1 17.9 45.1 12.9 13.1 27.8 18 45.6 18 26.8 0 47.6-15 57.6-42.2h-30.8c-6 10-16.9 15-28.8 15-16.9 2-29.8-9-31.8-26.1zM417.1 123.8c0-21.1 14.9-37.1 34.7-37.1s34.7 17.1 34.7 36.1c0 20.1-14.9 36.1-36.7 36.1-16.9 1-32.7-15.1-32.7-35.1zm-1-52.2V22.4h-27.8V184h27.8v-10c11.9 9 22.8 13 37.7 13 15.9 0 28.8-5 39.7-14 14.9-13 22.8-31 22.8-50.2 0-18.1-7.9-35.1-20.8-48.2-11.9-11-25.9-16-41.7-16-14.9 0-26.8 4-37.7 13zm120.1-9H563V185h-26.8V62.6zm0-40.2H563v27h-26.8V22.4zM609.7 121.8c0-20.1 15.9-35.1 34.7-35.1s33.7 16 33.7 37.1c0 19-15.9 35-33.7 35-18.8-1-34.7-16-34.7-35zm71.4 63.2H708V62.6h-26.8v14c-8-12-20.9-18-37.7-18-17.8 0-32.7 6-44.6 19.1-11.9 12-17.9 28-17.9 45 0 37.2 26.8 64.2 62.5 64.2 18.8 0 30.7-5 37.7-18v16z" fill="#150027"/><path d="M1.3 237.3H74.7l79.4-80.3 79.4 80.3h74.4L191.8 118.8 309 .3h-74.5l-80.4 81.3L73.7.3H.3l117.1 118.5L1.3 237.3z" fill="#150027"/></svg></div>
+    <div class="type" style="color:#FCA5A5">Case Study 01 · Boeing 737 MAX (Part 1 of 2)</div>
+    <div class="case-title">The failure of silence</div>
+    <div class="case-sub">2018–2019 · Lion Air Flight 610 &amp; Ethiopian Airlines Flight 302 · 346 lives lost</div>
+    <div class="sl">Background</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">Boeing developed the 737 MAX to compete with Airbus's A320neo, fitting larger, more fuel-efficient engines onto the existing 737 airframe</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">The new engine position changed the aircraft's aerodynamic behaviour — a software system called MCAS was added to compensate automatically</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">To avoid costly pilot retraining (which would lose orders), Boeing minimised MCAS in documentation and did not require new type ratings</div>
+    <div class="sl">What went wrong</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">MCAS relied on a single angle-of-attack sensor. If that sensor malfunctioned, MCAS would push the nose down repeatedly and uncontrollably</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">Engineers internally raised concerns about MCAS's design and single-sensor dependency before the aircraft entered service</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">These concerns were not escalated. A culture of 'don\’t slow the programme' meant safety signals were suppressed at multiple levels</div>
+  </div>
+  <div class="foot">
+    <span>Psychological Safety Workshop · Xebia</span>
+    <span>Case Study · Boeing · 1/2</span>
+  </div>
+</div>`,
+`<div class="a5" style="background:#fff5f5">
+  <div class="stripe" style="background:#DC2626"></div>
+  <div class="body">
+    <div class="logo"><svg viewBox="0 0 708 238" fill="none"><path d="M342.7 108.7H276.2c4-15.1 17.9-25.1 32.8-25.1 17.9 0 29.8 10 33.8 25.1zm-66.5 23.1h97.3v-6c0-16.1-3-29.1-11.9-40.2C348.7 67.6 328.8 57.5 309 57.5c-16.9 0-32.8 8-44.7 20.1-12 12-17.9 27.1-17.9 44.2 0 16 6.9 33.1 17.9 45.1 12.9 13.1 27.8 18 45.6 18 26.8 0 47.6-15 57.6-42.2h-30.8c-6 10-16.9 15-28.8 15-16.9 2-29.8-9-31.8-26.1zM417.1 123.8c0-21.1 14.9-37.1 34.7-37.1s34.7 17.1 34.7 36.1c0 20.1-14.9 36.1-36.7 36.1-16.9 1-32.7-15.1-32.7-35.1zm-1-52.2V22.4h-27.8V184h27.8v-10c11.9 9 22.8 13 37.7 13 15.9 0 28.8-5 39.7-14 14.9-13 22.8-31 22.8-50.2 0-18.1-7.9-35.1-20.8-48.2-11.9-11-25.9-16-41.7-16-14.9 0-26.8 4-37.7 13zm120.1-9H563V185h-26.8V62.6zm0-40.2H563v27h-26.8V22.4zM609.7 121.8c0-20.1 15.9-35.1 34.7-35.1s33.7 16 33.7 37.1c0 19-15.9 35-33.7 35-18.8-1-34.7-16-34.7-35zm71.4 63.2H708V62.6h-26.8v14c-8-12-20.9-18-37.7-18-17.8 0-32.7 6-44.6 19.1-11.9 12-17.9 28-17.9 45 0 37.2 26.8 64.2 62.5 64.2 18.8 0 30.7-5 37.7-18v16z" fill="#150027"/><path d="M1.3 237.3H74.7l79.4-80.3 79.4 80.3h74.4L191.8 118.8 309 .3h-74.5l-80.4 81.3L73.7.3H.3l117.1 118.5L1.3 237.3z" fill="#150027"/></svg></div>
+    <div class="type" style="color:#FCA5A5">Case Study 01 · Boeing 737 MAX (Part 2 of 2)</div>
+    <div class="case-title">The consequences of fear</div>
+    <div class="sl">The crashes</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">October 2018: Lion Air Flight 610 crashes into the Java Sea 13 minutes after takeoff. 189 dead.</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">March 2019: Ethiopian Airlines Flight 302 crashes 6 minutes after takeoff. 157 dead.</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">In both crashes, MCAS activated based on faulty sensor data. Pilots were unaware of the system and unable to override it in time.</div>
+    <div class="sl">The culture finding</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">US House Committee (2020): found 'a culture of concealment' and 'repeated and serious failures' at Boeing and the FAA</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">Internal messages surfaced showing employees mocking regulators, describing the 737 MAX as 'designed by clowns supervised by monkeys'</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">Employees who raised concerns described pressure to stay quiet and fear of career consequences</div>
+    <div class="sl">The PS lesson</div>
+    <div class="lesson red-lesson">When speaking up feels more dangerous than staying silent, silence becomes the default — regardless of the stakes. This is the Anxiety Zone at scale.</div>
+    <div class="source">US House Committee on Transportation &amp; Infrastructure, Final Report, Sept 2020 · US DOJ Settlement, Jan 2021</div>
+  </div>
+  <div class="foot">
+    <span>Psychological Safety Workshop · Xebia</span>
+    <span>Case Study · Boeing · 2/2</span>
+  </div>
+</div>`,
+`<div class="a5" style="background:#f0fff8">
+  <div class="stripe" style="background:#10B981"></div>
+  <div class="body">
+    <div class="logo"><svg viewBox="0 0 708 238" fill="none"><path d="M342.7 108.7H276.2c4-15.1 17.9-25.1 32.8-25.1 17.9 0 29.8 10 33.8 25.1zm-66.5 23.1h97.3v-6c0-16.1-3-29.1-11.9-40.2C348.7 67.6 328.8 57.5 309 57.5c-16.9 0-32.8 8-44.7 20.1-12 12-17.9 27.1-17.9 44.2 0 16 6.9 33.1 17.9 45.1 12.9 13.1 27.8 18 45.6 18 26.8 0 47.6-15 57.6-42.2h-30.8c-6 10-16.9 15-28.8 15-16.9 2-29.8-9-31.8-26.1zM417.1 123.8c0-21.1 14.9-37.1 34.7-37.1s34.7 17.1 34.7 36.1c0 20.1-14.9 36.1-36.7 36.1-16.9 1-32.7-15.1-32.7-35.1zm-1-52.2V22.4h-27.8V184h27.8v-10c11.9 9 22.8 13 37.7 13 15.9 0 28.8-5 39.7-14 14.9-13 22.8-31 22.8-50.2 0-18.1-7.9-35.1-20.8-48.2-11.9-11-25.9-16-41.7-16-14.9 0-26.8 4-37.7 13zm120.1-9H563V185h-26.8V62.6zm0-40.2H563v27h-26.8V22.4zM609.7 121.8c0-20.1 15.9-35.1 34.7-35.1s33.7 16 33.7 37.1c0 19-15.9 35-33.7 35-18.8-1-34.7-16-34.7-35zm71.4 63.2H708V62.6h-26.8v14c-8-12-20.9-18-37.7-18-17.8 0-32.7 6-44.6 19.1-11.9 12-17.9 28-17.9 45 0 37.2 26.8 64.2 62.5 64.2 18.8 0 30.7-5 37.7-18v16z" fill="#150027"/><path d="M1.3 237.3H74.7l79.4-80.3 79.4 80.3h74.4L191.8 118.8 309 .3h-74.5l-80.4 81.3L73.7.3H.3l117.1 118.5L1.3 237.3z" fill="#150027"/></svg></div>
+    <div class="type" style="color:#6EE7B7">Case Study 02 · Edmondson Hospital Study (Part 1 of 2)</div>
+    <div class="case-title">The study that changed everything</div>
+    <div class="case-sub">Amy C. Edmondson · Harvard Business School · Administrative Science Quarterly · 1999</div>
+    <div class="sl">The research question</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">Edmondson was studying team effectiveness in hospital nursing units. Her hypothesis: better-performing teams would make fewer medication errors.</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">She measured team performance using manager ratings and peer assessments, then cross-referenced with medication error reporting data.</div>
+    <div class="sl">The counterintuitive finding</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">Better teams reported significantly MORE errors — not fewer. This was the opposite of what was expected.</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">Initial reaction: are high-performing teams simply more error-prone? This seemed unlikely given all other performance indicators were stronger.</div>
+    <div class="sl">The real explanation</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">Through interviews and observation, Edmondson found that better teams had a different relationship with mistakes — they felt safe enough to report them.</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">Lower-performing units hid errors to avoid blame, punishment, or appearing incompetent to supervisors.</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">Higher-performing units treated errors as information — something to learn from and fix systematically.</div>
+  </div>
+  <div class="foot">
+    <span>Psychological Safety Workshop · Xebia</span>
+    <span>Case Study · Hospital Study · 1/2</span>
+  </div>
+</div>`,
+`<div class="a5" style="background:#f0fff8">
+  <div class="stripe" style="background:#10B981"></div>
+  <div class="body">
+    <div class="logo"><svg viewBox="0 0 708 238" fill="none"><path d="M342.7 108.7H276.2c4-15.1 17.9-25.1 32.8-25.1 17.9 0 29.8 10 33.8 25.1zm-66.5 23.1h97.3v-6c0-16.1-3-29.1-11.9-40.2C348.7 67.6 328.8 57.5 309 57.5c-16.9 0-32.8 8-44.7 20.1-12 12-17.9 27.1-17.9 44.2 0 16 6.9 33.1 17.9 45.1 12.9 13.1 27.8 18 45.6 18 26.8 0 47.6-15 57.6-42.2h-30.8c-6 10-16.9 15-28.8 15-16.9 2-29.8-9-31.8-26.1zM417.1 123.8c0-21.1 14.9-37.1 34.7-37.1s34.7 17.1 34.7 36.1c0 20.1-14.9 36.1-36.7 36.1-16.9 1-32.7-15.1-32.7-35.1zm-1-52.2V22.4h-27.8V184h27.8v-10c11.9 9 22.8 13 37.7 13 15.9 0 28.8-5 39.7-14 14.9-13 22.8-31 22.8-50.2 0-18.1-7.9-35.1-20.8-48.2-11.9-11-25.9-16-41.7-16-14.9 0-26.8 4-37.7 13zm120.1-9H563V185h-26.8V62.6zm0-40.2H563v27h-26.8V22.4zM609.7 121.8c0-20.1 15.9-35.1 34.7-35.1s33.7 16 33.7 37.1c0 19-15.9 35-33.7 35-18.8-1-34.7-16-34.7-35zm71.4 63.2H708V62.6h-26.8v14c-8-12-20.9-18-37.7-18-17.8 0-32.7 6-44.6 19.1-11.9 12-17.9 28-17.9 45 0 37.2 26.8 64.2 62.5 64.2 18.8 0 30.7-5 37.7-18v16z" fill="#150027"/><path d="M1.3 237.3H74.7l79.4-80.3 79.4 80.3h74.4L191.8 118.8 309 .3h-74.5l-80.4 81.3L73.7.3H.3l117.1 118.5L1.3 237.3z" fill="#150027"/></svg></div>
+    <div class="type" style="color:#6EE7B7">Case Study 02 · Edmondson Hospital Study (Part 2 of 2)</div>
+    <div class="case-title">What it means for your team</div>
+    <div class="sl">The mechanism</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">In unsafe units, errors existed but went unreported. The visible error rate looked low — giving a false picture of safety.</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">In safe units, the same (or fewer) errors were made, but the culture encouraged surfacing them. The visible error rate looked higher — but the actual harm was lower.</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">Hiding errors prevented the systematic improvements that would have reduced future harm. Safety through silence was an illusion.</div>
+    <div class="sl">What Edmondson concluded</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">The team climate — specifically, whether people feel safe to speak up without fear — is the decisive variable in whether an organisation learns or repeats its mistakes.</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">This finding launched the modern field of psychological safety research and has since been replicated across sectors including tech, aviation, financial services, and education.</div>
+    <div class="sl">The PS lesson</div>
+    <div class="lesson green-lesson">A high error-report rate is a sign of health, not failure. An absence of reported errors may mean people are hiding them — not that none are occurring.</div>
+    <div class="source">Edmondson, A.C. (1999). Psychological Safety and Learning Behavior in Work Teams. Administrative Science Quarterly, 44(2), 350–383.</div>
+  </div>
+  <div class="foot">
+    <span>Psychological Safety Workshop · Xebia</span>
+    <span>Case Study · Hospital Study · 2/2</span>
+  </div>
+</div>`,
+`<div class="a5" style="background:#f5eef5">
+  <div class="stripe" style="background:#831B84"></div>
+  <div class="body">
+    <div class="logo"><svg viewBox="0 0 708 238" fill="none"><path d="M342.7 108.7H276.2c4-15.1 17.9-25.1 32.8-25.1 17.9 0 29.8 10 33.8 25.1zm-66.5 23.1h97.3v-6c0-16.1-3-29.1-11.9-40.2C348.7 67.6 328.8 57.5 309 57.5c-16.9 0-32.8 8-44.7 20.1-12 12-17.9 27.1-17.9 44.2 0 16 6.9 33.1 17.9 45.1 12.9 13.1 27.8 18 45.6 18 26.8 0 47.6-15 57.6-42.2h-30.8c-6 10-16.9 15-28.8 15-16.9 2-29.8-9-31.8-26.1zM417.1 123.8c0-21.1 14.9-37.1 34.7-37.1s34.7 17.1 34.7 36.1c0 20.1-14.9 36.1-36.7 36.1-16.9 1-32.7-15.1-32.7-35.1zm-1-52.2V22.4h-27.8V184h27.8v-10c11.9 9 22.8 13 37.7 13 15.9 0 28.8-5 39.7-14 14.9-13 22.8-31 22.8-50.2 0-18.1-7.9-35.1-20.8-48.2-11.9-11-25.9-16-41.7-16-14.9 0-26.8 4-37.7 13zm120.1-9H563V185h-26.8V62.6zm0-40.2H563v27h-26.8V22.4zM609.7 121.8c0-20.1 15.9-35.1 34.7-35.1s33.7 16 33.7 37.1c0 19-15.9 35-33.7 35-18.8-1-34.7-16-34.7-35zm71.4 63.2H708V62.6h-26.8v14c-8-12-20.9-18-37.7-18-17.8 0-32.7 6-44.6 19.1-11.9 12-17.9 28-17.9 45 0 37.2 26.8 64.2 62.5 64.2 18.8 0 30.7-5 37.7-18v16z" fill="#150027"/><path d="M1.3 237.3H74.7l79.4-80.3 79.4 80.3h74.4L191.8 118.8 309 .3h-74.5l-80.4 81.3L73.7.3H.3l117.1 118.5L1.3 237.3z" fill="#150027"/></svg></div>
+    <div class="type" style="color:#E331D0">Zone Card · Learning Zone ✦</div>
+    <div class="zone-name" style="color:#E331D0">Learning Zone</div>
+    <div class="zone-axes">High Psychological Safety · High Performance Standards</div>
+    <div class="zone-desc">People speak candidly, challenge ideas early, report concerns without fear, and hold each other to high standards. Safety and accountability reinforce each other. This is Edmondson's goal.</div>
+    <div class="sl">Behaviours you'll observe</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">People disagree openly in meetings — and do so with respect</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">Mistakes are shared quickly and framed as learning opportunities</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">Junior team members challenge senior ones when they spot problems</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">Retrospectives are candid — real issues surface, not just safe ones</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">People ask for help without worrying how it makes them look</div>
+    <div class="discuss-box">What one behaviour would move your team further into this zone this week?</div>
+  </div>
+  <div class="foot">
+    <span>Psychological Safety Workshop · Xebia</span>
+    <span>Zone Card · Learning Zone</span>
+  </div>
+</div>`,
+`<div class="a5" style="background:#fff5f5">
+  <div class="stripe" style="background:#DC2626"></div>
+  <div class="body">
+    <div class="logo"><svg viewBox="0 0 708 238" fill="none"><path d="M342.7 108.7H276.2c4-15.1 17.9-25.1 32.8-25.1 17.9 0 29.8 10 33.8 25.1zm-66.5 23.1h97.3v-6c0-16.1-3-29.1-11.9-40.2C348.7 67.6 328.8 57.5 309 57.5c-16.9 0-32.8 8-44.7 20.1-12 12-17.9 27.1-17.9 44.2 0 16 6.9 33.1 17.9 45.1 12.9 13.1 27.8 18 45.6 18 26.8 0 47.6-15 57.6-42.2h-30.8c-6 10-16.9 15-28.8 15-16.9 2-29.8-9-31.8-26.1zM417.1 123.8c0-21.1 14.9-37.1 34.7-37.1s34.7 17.1 34.7 36.1c0 20.1-14.9 36.1-36.7 36.1-16.9 1-32.7-15.1-32.7-35.1zm-1-52.2V22.4h-27.8V184h27.8v-10c11.9 9 22.8 13 37.7 13 15.9 0 28.8-5 39.7-14 14.9-13 22.8-31 22.8-50.2 0-18.1-7.9-35.1-20.8-48.2-11.9-11-25.9-16-41.7-16-14.9 0-26.8 4-37.7 13zm120.1-9H563V185h-26.8V62.6zm0-40.2H563v27h-26.8V22.4zM609.7 121.8c0-20.1 15.9-35.1 34.7-35.1s33.7 16 33.7 37.1c0 19-15.9 35-33.7 35-18.8-1-34.7-16-34.7-35zm71.4 63.2H708V62.6h-26.8v14c-8-12-20.9-18-37.7-18-17.8 0-32.7 6-44.6 19.1-11.9 12-17.9 28-17.9 45 0 37.2 26.8 64.2 62.5 64.2 18.8 0 30.7-5 37.7-18v16z" fill="#150027"/><path d="M1.3 237.3H74.7l79.4-80.3 79.4 80.3h74.4L191.8 118.8 309 .3h-74.5l-80.4 81.3L73.7.3H.3l117.1 118.5L1.3 237.3z" fill="#150027"/></svg></div>
+    <div class="type" style="color:#F87171">Zone Card · Anxiety Zone</div>
+    <div class="zone-name" style="color:#F87171">Anxiety Zone</div>
+    <div class="zone-axes">High Performance Standards · Low Psychological Safety</div>
+    <div class="zone-desc">People work hard but are quietly terrified of failure. Results happen, but at enormous personal cost. Risk signals go unreported. Boeing lived here. Many high-achieving organisations do too.</div>
+    <div class="sl">Behaviours you'll observe</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">Meetings are polished — too polished. Everyone agrees too quickly.</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">Problems surface late, when they're already critical</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">People work around difficult colleagues rather than naming the issue</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">Credit is hoarded; blame is deflected</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">High performers quietly burn out or leave without warning</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">Post-mortems focus on process failures, not cultural ones</div>
+    <div class="discuss-box">What is one thing a leader could do tomorrow to make it safer to raise a concern here?</div>
+  </div>
+  <div class="foot">
+    <span>Psychological Safety Workshop · Xebia</span>
+    <span>Zone Card · Anxiety Zone</span>
+  </div>
+</div>`,
+`<div class="a5" style="background:#f0fff8">
+  <div class="stripe" style="background:#10B981"></div>
+  <div class="body">
+    <div class="logo"><svg viewBox="0 0 708 238" fill="none"><path d="M342.7 108.7H276.2c4-15.1 17.9-25.1 32.8-25.1 17.9 0 29.8 10 33.8 25.1zm-66.5 23.1h97.3v-6c0-16.1-3-29.1-11.9-40.2C348.7 67.6 328.8 57.5 309 57.5c-16.9 0-32.8 8-44.7 20.1-12 12-17.9 27.1-17.9 44.2 0 16 6.9 33.1 17.9 45.1 12.9 13.1 27.8 18 45.6 18 26.8 0 47.6-15 57.6-42.2h-30.8c-6 10-16.9 15-28.8 15-16.9 2-29.8-9-31.8-26.1zM417.1 123.8c0-21.1 14.9-37.1 34.7-37.1s34.7 17.1 34.7 36.1c0 20.1-14.9 36.1-36.7 36.1-16.9 1-32.7-15.1-32.7-35.1zm-1-52.2V22.4h-27.8V184h27.8v-10c11.9 9 22.8 13 37.7 13 15.9 0 28.8-5 39.7-14 14.9-13 22.8-31 22.8-50.2 0-18.1-7.9-35.1-20.8-48.2-11.9-11-25.9-16-41.7-16-14.9 0-26.8 4-37.7 13zm120.1-9H563V185h-26.8V62.6zm0-40.2H563v27h-26.8V22.4zM609.7 121.8c0-20.1 15.9-35.1 34.7-35.1s33.7 16 33.7 37.1c0 19-15.9 35-33.7 35-18.8-1-34.7-16-34.7-35zm71.4 63.2H708V62.6h-26.8v14c-8-12-20.9-18-37.7-18-17.8 0-32.7 6-44.6 19.1-11.9 12-17.9 28-17.9 45 0 37.2 26.8 64.2 62.5 64.2 18.8 0 30.7-5 37.7-18v16z" fill="#150027"/><path d="M1.3 237.3H74.7l79.4-80.3 79.4 80.3h74.4L191.8 118.8 309 .3h-74.5l-80.4 81.3L73.7.3H.3l117.1 118.5L1.3 237.3z" fill="#150027"/></svg></div>
+    <div class="type" style="color:#34D399">Zone Card · Comfort Zone</div>
+    <div class="zone-name" style="color:#34D399">Comfort Zone</div>
+    <div class="zone-axes">High Psychological Safety · Low Performance Standards</div>
+    <div class="zone-desc">The team is warm, trusting, and enjoyable to work in. But there's no edge — feedback is gentle to the point of uselessness, and mediocrity is tolerated. The "nice-but-not-effective" trap.</div>
+    <div class="sl">Behaviours you'll observe</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">Feedback is vague or overly positive — nobody wants to upset anyone</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">Underperformance is avoided as a topic, or addressed too gently to land</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">Everyone likes working here, but outcomes are consistently below potential</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">Ideas are supported but rarely stress-tested or challenged</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">Retrospectives produce the same actions every time with little follow-through</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">The team confuses being liked with being effective</div>
+    <div class="discuss-box">How could this team add meaningful accountability without damaging the safety it has built?</div>
+  </div>
+  <div class="foot">
+    <span>Psychological Safety Workshop · Xebia</span>
+    <span>Zone Card · Comfort Zone</span>
+  </div>
+</div>`,
+`<div class="a5" style="background:#f2f2f2">
+  <div class="stripe" style="background:#6B7280"></div>
+  <div class="body">
+    <div class="logo"><svg viewBox="0 0 708 238" fill="none"><path d="M342.7 108.7H276.2c4-15.1 17.9-25.1 32.8-25.1 17.9 0 29.8 10 33.8 25.1zm-66.5 23.1h97.3v-6c0-16.1-3-29.1-11.9-40.2C348.7 67.6 328.8 57.5 309 57.5c-16.9 0-32.8 8-44.7 20.1-12 12-17.9 27.1-17.9 44.2 0 16 6.9 33.1 17.9 45.1 12.9 13.1 27.8 18 45.6 18 26.8 0 47.6-15 57.6-42.2h-30.8c-6 10-16.9 15-28.8 15-16.9 2-29.8-9-31.8-26.1zM417.1 123.8c0-21.1 14.9-37.1 34.7-37.1s34.7 17.1 34.7 36.1c0 20.1-14.9 36.1-36.7 36.1-16.9 1-32.7-15.1-32.7-35.1zm-1-52.2V22.4h-27.8V184h27.8v-10c11.9 9 22.8 13 37.7 13 15.9 0 28.8-5 39.7-14 14.9-13 22.8-31 22.8-50.2 0-18.1-7.9-35.1-20.8-48.2-11.9-11-25.9-16-41.7-16-14.9 0-26.8 4-37.7 13zm120.1-9H563V185h-26.8V62.6zm0-40.2H563v27h-26.8V22.4zM609.7 121.8c0-20.1 15.9-35.1 34.7-35.1s33.7 16 33.7 37.1c0 19-15.9 35-33.7 35-18.8-1-34.7-16-34.7-35zm71.4 63.2H708V62.6h-26.8v14c-8-12-20.9-18-37.7-18-17.8 0-32.7 6-44.6 19.1-11.9 12-17.9 28-17.9 45 0 37.2 26.8 64.2 62.5 64.2 18.8 0 30.7-5 37.7-18v16z" fill="#150027"/><path d="M1.3 237.3H74.7l79.4-80.3 79.4 80.3h74.4L191.8 118.8 309 .3h-74.5l-80.4 81.3L73.7.3H.3l117.1 118.5L1.3 237.3z" fill="#150027"/></svg></div>
+    <div class="type" style="color:#9CA3AF">Zone Card · Apathy Zone</div>
+    <div class="zone-name" style="color:#9CA3AF">Apathy Zone</div>
+    <div class="zone-axes">Low Psychological Safety · Low Performance Standards</div>
+    <div class="zone-desc">Nobody cares enough to speak up or try hard. Disengagement is pervasive. The work happens but meaning has drained away. The hardest zone to recover from — and the hardest to admit you're in.</div>
+    <div class="sl">Behaviours you'll observe</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">Meetings are quiet and perfunctory — nobody brings real issues</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">People do the minimum and nothing more</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">Talented people have already left or are actively looking to leave</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">There is no shared sense of purpose or team identity</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">Leadership changes have come and gone without lasting impact</div>
+    <div class="pt" style="color:rgba(20,0,39,.78)">People are individually civil but collectively disengaged</div>
+    <div class="discuss-box">If your team is here: what is the single most important thing to restore first — safety, or purpose?</div>
+  </div>
+  <div class="foot">
+    <span>Psychological Safety Workshop · Xebia</span>
+    <span>Zone Card · Apathy Zone</span>
+  </div>
+</div>`,
+`<div class="a5" style="background:#ffffff">
+  <div class="stripe" style="background:#831B84"></div>
+  <div class="body">
+    <div class="logo"><svg viewBox="0 0 708 238" fill="none"><path d="M342.7 108.7H276.2c4-15.1 17.9-25.1 32.8-25.1 17.9 0 29.8 10 33.8 25.1zm-66.5 23.1h97.3v-6c0-16.1-3-29.1-11.9-40.2C348.7 67.6 328.8 57.5 309 57.5c-16.9 0-32.8 8-44.7 20.1-12 12-17.9 27.1-17.9 44.2 0 16 6.9 33.1 17.9 45.1 12.9 13.1 27.8 18 45.6 18 26.8 0 47.6-15 57.6-42.2h-30.8c-6 10-16.9 15-28.8 15-16.9 2-29.8-9-31.8-26.1zM417.1 123.8c0-21.1 14.9-37.1 34.7-37.1s34.7 17.1 34.7 36.1c0 20.1-14.9 36.1-36.7 36.1-16.9 1-32.7-15.1-32.7-35.1zm-1-52.2V22.4h-27.8V184h27.8v-10c11.9 9 22.8 13 37.7 13 15.9 0 28.8-5 39.7-14 14.9-13 22.8-31 22.8-50.2 0-18.1-7.9-35.1-20.8-48.2-11.9-11-25.9-16-41.7-16-14.9 0-26.8 4-37.7 13zm120.1-9H563V185h-26.8V62.6zm0-40.2H563v27h-26.8V22.4zM609.7 121.8c0-20.1 15.9-35.1 34.7-35.1s33.7 16 33.7 37.1c0 19-15.9 35-33.7 35-18.8-1-34.7-16-34.7-35zm71.4 63.2H708V62.6h-26.8v14c-8-12-20.9-18-37.7-18-17.8 0-32.7 6-44.6 19.1-11.9 12-17.9 28-17.9 45 0 37.2 26.8 64.2 62.5 64.2 18.8 0 30.7-5 37.7-18v16z" fill="#150027"/><path d="M1.3 237.3H74.7l79.4-80.3 79.4 80.3h74.4L191.8 118.8 309 .3h-74.5l-80.4 81.3L73.7.3H.3l117.1 118.5L1.3 237.3z" fill="#150027"/></svg></div>
+    <div class="type" style="color:#C084FC">Leader’s Toolkit · Stage 1 · Setting the Stage</div>
+    <div class="tk-stage">Before the work begins, frame it well.</div><div class="tk-item"><div class="tk-title">Frame the work as uncertain</div><div class="tk-desc">Acknowledge that outcomes are not guaranteed and that everyone’s perspective is needed — not just the most senior voices.</div><div class="tk-ex">“This is a complex problem and I don’t have the full picture. I genuinely need your thinking.”</div></div><div class="tk-item"><div class="tk-title">Name the stakes</div><div class="tk-desc">Make the purpose concrete. Who is affected if this goes wrong? What are we trying to protect or create?</div><div class="tk-ex">“If we get this wrong, it affects real users. If we get it right, it could change how they work every day.”</div></div><div class="tk-item"><div class="tk-title">Normalise not knowing</div><div class="tk-desc">Signal explicitly that uncertainty and questions are welcome from the start — not just tolerated.</div><div class="tk-ex">“I’ll be asking questions I don’t know the answers to. I expect you to do the same.”</div></div><div class="tk-item"><div class="tk-title">Set process expectations</div><div class="tk-desc">Tell the team how decisions will be made and what happens when someone flags a concern.</div><div class="tk-ex">“If anyone spots a risk or a gap, I want to hear it early — before it becomes a crisis.”</div></div>
+  </div>
+  <div class="foot">
+    <span>Psychological Safety Workshop · Xebia</span>
+    <span>Toolkit · Stage 1 / 3</span>
+  </div>
+</div>`,
+`<div class="a5" style="background:#ffffff">
+  <div class="stripe" style="background:#831B84"></div>
+  <div class="body">
+    <div class="logo"><svg viewBox="0 0 708 238" fill="none"><path d="M342.7 108.7H276.2c4-15.1 17.9-25.1 32.8-25.1 17.9 0 29.8 10 33.8 25.1zm-66.5 23.1h97.3v-6c0-16.1-3-29.1-11.9-40.2C348.7 67.6 328.8 57.5 309 57.5c-16.9 0-32.8 8-44.7 20.1-12 12-17.9 27.1-17.9 44.2 0 16 6.9 33.1 17.9 45.1 12.9 13.1 27.8 18 45.6 18 26.8 0 47.6-15 57.6-42.2h-30.8c-6 10-16.9 15-28.8 15-16.9 2-29.8-9-31.8-26.1zM417.1 123.8c0-21.1 14.9-37.1 34.7-37.1s34.7 17.1 34.7 36.1c0 20.1-14.9 36.1-36.7 36.1-16.9 1-32.7-15.1-32.7-35.1zm-1-52.2V22.4h-27.8V184h27.8v-10c11.9 9 22.8 13 37.7 13 15.9 0 28.8-5 39.7-14 14.9-13 22.8-31 22.8-50.2 0-18.1-7.9-35.1-20.8-48.2-11.9-11-25.9-16-41.7-16-14.9 0-26.8 4-37.7 13zm120.1-9H563V185h-26.8V62.6zm0-40.2H563v27h-26.8V22.4zM609.7 121.8c0-20.1 15.9-35.1 34.7-35.1s33.7 16 33.7 37.1c0 19-15.9 35-33.7 35-18.8-1-34.7-16-34.7-35zm71.4 63.2H708V62.6h-26.8v14c-8-12-20.9-18-37.7-18-17.8 0-32.7 6-44.6 19.1-11.9 12-17.9 28-17.9 45 0 37.2 26.8 64.2 62.5 64.2 18.8 0 30.7-5 37.7-18v16z" fill="#150027"/><path d="M1.3 237.3H74.7l79.4-80.3 79.4 80.3h74.4L191.8 118.8 309 .3h-74.5l-80.4 81.3L73.7.3H.3l117.1 118.5L1.3 237.3z" fill="#150027"/></svg></div>
+    <div class="type" style="color:#C084FC">Leader’s Toolkit · Stage 2 · Inviting Participation</div>
+    <div class="tk-stage">Actively create space for every voice — especially the quiet ones.</div><div class="tk-item"><div class="tk-title">Ask genuine questions</div><div class="tk-desc">Don’t ask questions you already know the answer to. Ask questions that reveal your own uncertainty and model intellectual humility.</div><div class="tk-ex">“I’m not sure I’m reading this right — what am I missing?”</div></div><div class="tk-item"><div class="tk-title">Create structured input</div><div class="tk-desc">Don’t rely only on whoever speaks first or loudest. Build in silent reflection, written input, or round-robin prompts.</div><div class="tk-ex">Pre-mortem: “Imagine it’s 6 months from now and this failed. What happened?”</div></div><div class="tk-item"><div class="tk-title">Notice and name silence</div><div class="tk-desc">If someone goes quiet or pulls back, create space privately — not in front of the group where it can feel exposing.</div><div class="tk-ex">“I noticed you seemed hesitant earlier. I’d love to hear your read on this when you’re ready.”</div></div><div class="tk-item"><div class="tk-title">Separate idea from identity</div><div class="tk-desc">When challenging an idea, make explicit that you’re testing the thinking, not the person.</div><div class="tk-ex">“I want to stress-test this — not because I doubt you, but because I want us to be confident it holds.”</div></div>
+  </div>
+  <div class="foot">
+    <span>Psychological Safety Workshop · Xebia</span>
+    <span>Toolkit · Stage 2 / 3</span>
+  </div>
+</div>`,
+`<div class="a5" style="background:#ffffff">
+  <div class="stripe" style="background:#831B84"></div>
+  <div class="body">
+    <div class="logo"><svg viewBox="0 0 708 238" fill="none"><path d="M342.7 108.7H276.2c4-15.1 17.9-25.1 32.8-25.1 17.9 0 29.8 10 33.8 25.1zm-66.5 23.1h97.3v-6c0-16.1-3-29.1-11.9-40.2C348.7 67.6 328.8 57.5 309 57.5c-16.9 0-32.8 8-44.7 20.1-12 12-17.9 27.1-17.9 44.2 0 16 6.9 33.1 17.9 45.1 12.9 13.1 27.8 18 45.6 18 26.8 0 47.6-15 57.6-42.2h-30.8c-6 10-16.9 15-28.8 15-16.9 2-29.8-9-31.8-26.1zM417.1 123.8c0-21.1 14.9-37.1 34.7-37.1s34.7 17.1 34.7 36.1c0 20.1-14.9 36.1-36.7 36.1-16.9 1-32.7-15.1-32.7-35.1zm-1-52.2V22.4h-27.8V184h27.8v-10c11.9 9 22.8 13 37.7 13 15.9 0 28.8-5 39.7-14 14.9-13 22.8-31 22.8-50.2 0-18.1-7.9-35.1-20.8-48.2-11.9-11-25.9-16-41.7-16-14.9 0-26.8 4-37.7 13zm120.1-9H563V185h-26.8V62.6zm0-40.2H563v27h-26.8V22.4zM609.7 121.8c0-20.1 15.9-35.1 34.7-35.1s33.7 16 33.7 37.1c0 19-15.9 35-33.7 35-18.8-1-34.7-16-34.7-35zm71.4 63.2H708V62.6h-26.8v14c-8-12-20.9-18-37.7-18-17.8 0-32.7 6-44.6 19.1-11.9 12-17.9 28-17.9 45 0 37.2 26.8 64.2 62.5 64.2 18.8 0 30.7-5 37.7-18v16z" fill="#150027"/><path d="M1.3 237.3H74.7l79.4-80.3 79.4 80.3h74.4L191.8 118.8 309 .3h-74.5l-80.4 81.3L73.7.3H.3l117.1 118.5L1.3 237.3z" fill="#150027"/></svg></div>
+    <div class="type" style="color:#C084FC">Leader’s Toolkit · Stage 3 · Responding Productively</div>
+    <div class="tk-stage">How you respond to honesty determines whether it happens again.</div><div class="tk-item"><div class="tk-title">Thank before you evaluate</div><div class="tk-desc">When someone raises a concern or shares bad news, your first response sets the norm for everyone watching.</div><div class="tk-ex">“Thank you for telling me that. I know that wasn’t easy to raise.”</div></div><div class="tk-item"><div class="tk-title">Destigmatise failure publicly</div><div class="tk-desc">Share your own failures and what you learned from them. This gives others permission to do the same.</div><div class="tk-ex">“I made exactly this mistake two years ago. Here’s what I learned…”</div></div><div class="tk-item"><div class="tk-title">Close the loop visibly</div><div class="tk-desc">When someone’s input changed a decision, say so explicitly. This shows speaking up had a concrete effect.</div><div class="tk-ex">“We changed the launch plan because of what [name] raised last week. Thank you.”</div></div><div class="tk-item"><div class="tk-title">Address boundary violations promptly</div><div class="tk-desc">If someone is dismissed or talked over — address it in the moment or privately after. Silence signals approval.</div><div class="tk-ex">“I want to go back to what [name] said. I don’t think we gave it enough space.”</div></div>
+  </div>
+  <div class="foot">
+    <span>Psychological Safety Workshop · Xebia</span>
+    <span>Toolkit · Stage 3 / 3</span>
+  </div>
+</div>`,
+`<div class="a5" style="background:#ffffff">
+  <div class="stripe" style="background:#1E3A5F"></div>
+  <div class="body">
+    <div class="logo"><svg viewBox="0 0 708 238" fill="none"><path d="M342.7 108.7H276.2c4-15.1 17.9-25.1 32.8-25.1 17.9 0 29.8 10 33.8 25.1zm-66.5 23.1h97.3v-6c0-16.1-3-29.1-11.9-40.2C348.7 67.6 328.8 57.5 309 57.5c-16.9 0-32.8 8-44.7 20.1-12 12-17.9 27.1-17.9 44.2 0 16 6.9 33.1 17.9 45.1 12.9 13.1 27.8 18 45.6 18 26.8 0 47.6-15 57.6-42.2h-30.8c-6 10-16.9 15-28.8 15-16.9 2-29.8-9-31.8-26.1zM417.1 123.8c0-21.1 14.9-37.1 34.7-37.1s34.7 17.1 34.7 36.1c0 20.1-14.9 36.1-36.7 36.1-16.9 1-32.7-15.1-32.7-35.1zm-1-52.2V22.4h-27.8V184h27.8v-10c11.9 9 22.8 13 37.7 13 15.9 0 28.8-5 39.7-14 14.9-13 22.8-31 22.8-50.2 0-18.1-7.9-35.1-20.8-48.2-11.9-11-25.9-16-41.7-16-14.9 0-26.8 4-37.7 13zm120.1-9H563V185h-26.8V62.6zm0-40.2H563v27h-26.8V22.4zM609.7 121.8c0-20.1 15.9-35.1 34.7-35.1s33.7 16 33.7 37.1c0 19-15.9 35-33.7 35-18.8-1-34.7-16-34.7-35zm71.4 63.2H708V62.6h-26.8v14c-8-12-20.9-18-37.7-18-17.8 0-32.7 6-44.6 19.1-11.9 12-17.9 28-17.9 45 0 37.2 26.8 64.2 62.5 64.2 18.8 0 30.7-5 37.7-18v16z" fill="#150027"/><path d="M1.3 237.3H74.7l79.4-80.3 79.4 80.3h74.4L191.8 118.8 309 .3h-74.5l-80.4 81.3L73.7.3H.3l117.1 118.5L1.3 237.3z" fill="#150027"/></svg></div>
+    <div class="type" style="color:#93C5FD">What To Do When · Situation 1</div>
+    <div class="wtdw-sit">🗣 &nbsp;Someone is afraid to speak up in meetings</div>
+    <div class="flex1"><div class="pt"><strong>Before:</strong> Tell them privately their view matters and you'd like to hear it today</div><div class="pt"><strong>In the meeting:</strong> Create a deliberate pause — "I'd love your take on this, [name]"</div><div class="pt"><strong>When they speak:</strong> Build on their point explicitly. Don’t just nod and move on.</div><div class="pt"><strong>After:</strong> Thank them privately. Name what specifically their input changed or clarified.</div></div>
+    <div class="phrase-box">"I'd really value your perspective here — I know you've been sitting with this."</div>
+  </div>
+  <div class="foot">
+    <span>Psychological Safety Workshop · Xebia</span>
+    <span>What To Do When 1 / 6</span>
+  </div>
+</div>`,
+`<div class="a5" style="background:#ffffff">
+  <div class="stripe" style="background:#1E3A5F"></div>
+  <div class="body">
+    <div class="logo"><svg viewBox="0 0 708 238" fill="none"><path d="M342.7 108.7H276.2c4-15.1 17.9-25.1 32.8-25.1 17.9 0 29.8 10 33.8 25.1zm-66.5 23.1h97.3v-6c0-16.1-3-29.1-11.9-40.2C348.7 67.6 328.8 57.5 309 57.5c-16.9 0-32.8 8-44.7 20.1-12 12-17.9 27.1-17.9 44.2 0 16 6.9 33.1 17.9 45.1 12.9 13.1 27.8 18 45.6 18 26.8 0 47.6-15 57.6-42.2h-30.8c-6 10-16.9 15-28.8 15-16.9 2-29.8-9-31.8-26.1zM417.1 123.8c0-21.1 14.9-37.1 34.7-37.1s34.7 17.1 34.7 36.1c0 20.1-14.9 36.1-36.7 36.1-16.9 1-32.7-15.1-32.7-35.1zm-1-52.2V22.4h-27.8V184h27.8v-10c11.9 9 22.8 13 37.7 13 15.9 0 28.8-5 39.7-14 14.9-13 22.8-31 22.8-50.2 0-18.1-7.9-35.1-20.8-48.2-11.9-11-25.9-16-41.7-16-14.9 0-26.8 4-37.7 13zm120.1-9H563V185h-26.8V62.6zm0-40.2H563v27h-26.8V22.4zM609.7 121.8c0-20.1 15.9-35.1 34.7-35.1s33.7 16 33.7 37.1c0 19-15.9 35-33.7 35-18.8-1-34.7-16-34.7-35zm71.4 63.2H708V62.6h-26.8v14c-8-12-20.9-18-37.7-18-17.8 0-32.7 6-44.6 19.1-11.9 12-17.9 28-17.9 45 0 37.2 26.8 64.2 62.5 64.2 18.8 0 30.7-5 37.7-18v16z" fill="#150027"/><path d="M1.3 237.3H74.7l79.4-80.3 79.4 80.3h74.4L191.8 118.8 309 .3h-74.5l-80.4 81.3L73.7.3H.3l117.1 118.5L1.3 237.3z" fill="#150027"/></svg></div>
+    <div class="type" style="color:#93C5FD">What To Do When · Situation 2</div>
+    <div class="wtdw-sit">🛡 &nbsp;You don’t feel safe with a colleague or leader</div>
+    <div class="flex1"><div class="pt"><strong>Trust your reading:</strong> Your discomfort is data. Don’t explain it away.</div><div class="pt"><strong>Name it directly:</strong> Describe the specific behaviour — not the person's character.</div><div class="pt"><strong>Be firm and specific:</strong> "When X happens, I need Y instead. Can we agree on that?"</div><div class="pt"><strong>Document:</strong> Keep a private record of incidents with dates and specifics.</div><div class="pt"><strong>Escalate if ongoing:</strong> A trusted third party, HR, or confidential counsellor.</div></div>
+    <div class="phrase-box">"I need to be direct: when [specific thing] happens, I feel unable to do my best work."</div>
+  </div>
+  <div class="foot">
+    <span>Psychological Safety Workshop · Xebia</span>
+    <span>What To Do When 2 / 6</span>
+  </div>
+</div>`,
+`<div class="a5" style="background:#ffffff">
+  <div class="stripe" style="background:#1E3A5F"></div>
+  <div class="body">
+    <div class="logo"><svg viewBox="0 0 708 238" fill="none"><path d="M342.7 108.7H276.2c4-15.1 17.9-25.1 32.8-25.1 17.9 0 29.8 10 33.8 25.1zm-66.5 23.1h97.3v-6c0-16.1-3-29.1-11.9-40.2C348.7 67.6 328.8 57.5 309 57.5c-16.9 0-32.8 8-44.7 20.1-12 12-17.9 27.1-17.9 44.2 0 16 6.9 33.1 17.9 45.1 12.9 13.1 27.8 18 45.6 18 26.8 0 47.6-15 57.6-42.2h-30.8c-6 10-16.9 15-28.8 15-16.9 2-29.8-9-31.8-26.1zM417.1 123.8c0-21.1 14.9-37.1 34.7-37.1s34.7 17.1 34.7 36.1c0 20.1-14.9 36.1-36.7 36.1-16.9 1-32.7-15.1-32.7-35.1zm-1-52.2V22.4h-27.8V184h27.8v-10c11.9 9 22.8 13 37.7 13 15.9 0 28.8-5 39.7-14 14.9-13 22.8-31 22.8-50.2 0-18.1-7.9-35.1-20.8-48.2-11.9-11-25.9-16-41.7-16-14.9 0-26.8 4-37.7 13zm120.1-9H563V185h-26.8V62.6zm0-40.2H563v27h-26.8V22.4zM609.7 121.8c0-20.1 15.9-35.1 34.7-35.1s33.7 16 33.7 37.1c0 19-15.9 35-33.7 35-18.8-1-34.7-16-34.7-35zm71.4 63.2H708V62.6h-26.8v14c-8-12-20.9-18-37.7-18-17.8 0-32.7 6-44.6 19.1-11.9 12-17.9 28-17.9 45 0 37.2 26.8 64.2 62.5 64.2 18.8 0 30.7-5 37.7-18v16z" fill="#150027"/><path d="M1.3 237.3H74.7l79.4-80.3 79.4 80.3h74.4L191.8 118.8 309 .3h-74.5l-80.4 81.3L73.7.3H.3l117.1 118.5L1.3 237.3z" fill="#150027"/></svg></div>
+    <div class="type" style="color:#93C5FD">What To Do When · Situation 3</div>
+    <div class="wtdw-sit">👁 &nbsp;You witness someone being dismissed or shut down</div>
+    <div class="flex1"><div class="pt"><strong>In the moment:</strong> Amplify — "I want to make sure we heard what [name] just raised."</div><div class="pt"><strong>Name the pattern without attacking:</strong> "That idea didn’t get much space — can we revisit it?"</div><div class="pt"><strong>Check in privately after:</strong> "I noticed what happened. I wanted you to know I saw it and it mattered."</div><div class="pt"><strong>Address the dismisser privately:</strong> "That exchange may have landed differently than you intended."</div></div>
+    <div class="phrase-box">"Let's go back to what [name] said — I don’t think we fully explored it."</div>
+  </div>
+  <div class="foot">
+    <span>Psychological Safety Workshop · Xebia</span>
+    <span>What To Do When 3 / 6</span>
+  </div>
+</div>`,
+`<div class="a5" style="background:#ffffff">
+  <div class="stripe" style="background:#1E3A5F"></div>
+  <div class="body">
+    <div class="logo"><svg viewBox="0 0 708 238" fill="none"><path d="M342.7 108.7H276.2c4-15.1 17.9-25.1 32.8-25.1 17.9 0 29.8 10 33.8 25.1zm-66.5 23.1h97.3v-6c0-16.1-3-29.1-11.9-40.2C348.7 67.6 328.8 57.5 309 57.5c-16.9 0-32.8 8-44.7 20.1-12 12-17.9 27.1-17.9 44.2 0 16 6.9 33.1 17.9 45.1 12.9 13.1 27.8 18 45.6 18 26.8 0 47.6-15 57.6-42.2h-30.8c-6 10-16.9 15-28.8 15-16.9 2-29.8-9-31.8-26.1zM417.1 123.8c0-21.1 14.9-37.1 34.7-37.1s34.7 17.1 34.7 36.1c0 20.1-14.9 36.1-36.7 36.1-16.9 1-32.7-15.1-32.7-35.1zm-1-52.2V22.4h-27.8V184h27.8v-10c11.9 9 22.8 13 37.7 13 15.9 0 28.8-5 39.7-14 14.9-13 22.8-31 22.8-50.2 0-18.1-7.9-35.1-20.8-48.2-11.9-11-25.9-16-41.7-16-14.9 0-26.8 4-37.7 13zm120.1-9H563V185h-26.8V62.6zm0-40.2H563v27h-26.8V22.4zM609.7 121.8c0-20.1 15.9-35.1 34.7-35.1s33.7 16 33.7 37.1c0 19-15.9 35-33.7 35-18.8-1-34.7-16-34.7-35zm71.4 63.2H708V62.6h-26.8v14c-8-12-20.9-18-37.7-18-17.8 0-32.7 6-44.6 19.1-11.9 12-17.9 28-17.9 45 0 37.2 26.8 64.2 62.5 64.2 18.8 0 30.7-5 37.7-18v16z" fill="#150027"/><path d="M1.3 237.3H74.7l79.4-80.3 79.4 80.3h74.4L191.8 118.8 309 .3h-74.5l-80.4 81.3L73.7.3H.3l117.1 118.5L1.3 237.3z" fill="#150027"/></svg></div>
+    <div class="type" style="color:#93C5FD">What To Do When · Situation 4</div>
+    <div class="wtdw-sit">⚠️ &nbsp;You or your team made a significant mistake</div>
+    <div class="flex1"><div class="pt"><strong>Name it clearly:</strong> Acknowledge what happened without minimising or dramatising.</div><div class="pt"><strong>Own your part:</strong> Don’t pre-emptively blame the system before owning your contribution.</div><div class="pt"><strong>Share the learning:</strong> "Here's what I now understand that I didn’t before."</div><div class="pt"><strong>Move from blame to system:</strong> "What in our process allowed this? How do we change it?"</div><div class="pt"><strong>Make the fix visible:</strong> Tell people what changed as a result. This shows speaking up matters.</div></div>
+    <div class="phrase-box">"I made a mistake. I want to be transparent — and I want to make sure we prevent it next time."</div>
+  </div>
+  <div class="foot">
+    <span>Psychological Safety Workshop · Xebia</span>
+    <span>What To Do When 4 / 6</span>
+  </div>
+</div>`,
+`<div class="a5" style="background:#ffffff">
+  <div class="stripe" style="background:#1E3A5F"></div>
+  <div class="body">
+    <div class="logo"><svg viewBox="0 0 708 238" fill="none"><path d="M342.7 108.7H276.2c4-15.1 17.9-25.1 32.8-25.1 17.9 0 29.8 10 33.8 25.1zm-66.5 23.1h97.3v-6c0-16.1-3-29.1-11.9-40.2C348.7 67.6 328.8 57.5 309 57.5c-16.9 0-32.8 8-44.7 20.1-12 12-17.9 27.1-17.9 44.2 0 16 6.9 33.1 17.9 45.1 12.9 13.1 27.8 18 45.6 18 26.8 0 47.6-15 57.6-42.2h-30.8c-6 10-16.9 15-28.8 15-16.9 2-29.8-9-31.8-26.1zM417.1 123.8c0-21.1 14.9-37.1 34.7-37.1s34.7 17.1 34.7 36.1c0 20.1-14.9 36.1-36.7 36.1-16.9 1-32.7-15.1-32.7-35.1zm-1-52.2V22.4h-27.8V184h27.8v-10c11.9 9 22.8 13 37.7 13 15.9 0 28.8-5 39.7-14 14.9-13 22.8-31 22.8-50.2 0-18.1-7.9-35.1-20.8-48.2-11.9-11-25.9-16-41.7-16-14.9 0-26.8 4-37.7 13zm120.1-9H563V185h-26.8V62.6zm0-40.2H563v27h-26.8V22.4zM609.7 121.8c0-20.1 15.9-35.1 34.7-35.1s33.7 16 33.7 37.1c0 19-15.9 35-33.7 35-18.8-1-34.7-16-34.7-35zm71.4 63.2H708V62.6h-26.8v14c-8-12-20.9-18-37.7-18-17.8 0-32.7 6-44.6 19.1-11.9 12-17.9 28-17.9 45 0 37.2 26.8 64.2 62.5 64.2 18.8 0 30.7-5 37.7-18v16z" fill="#150027"/><path d="M1.3 237.3H74.7l79.4-80.3 79.4 80.3h74.4L191.8 118.8 309 .3h-74.5l-80.4 81.3L73.7.3H.3l117.1 118.5L1.3 237.3z" fill="#150027"/></svg></div>
+    <div class="type" style="color:#93C5FD">What To Do When · Situation 5</div>
+    <div class="wtdw-sit">🔕 &nbsp;Your idea was dismissed or not heard</div>
+    <div class="flex1"><div class="pt"><strong>Don’t self-censor next time:</strong> One dismissal is not a verdict on the idea or on you.</div><div class="pt"><strong>Choose a different channel:</strong> Write it up; raise it 1:1 before the meeting; send it async.</div><div class="pt"><strong>Add the evidence:</strong> Return with data, examples, or a named risk you can point to.</div><div class="pt"><strong>Name the pattern:</strong> "I’ve raised this a few times. Can we discuss why it’s not landing?"</div><div class="pt"><strong>Enlist an ally:</strong> Ask someone respected to raise it alongside you or vouch for it.</div></div>
+    <div class="phrase-box">"I want to make sure I’ve been heard on this. Can I share it once more with more context?"</div>
+  </div>
+  <div class="foot">
+    <span>Psychological Safety Workshop · Xebia</span>
+    <span>What To Do When 5 / 6</span>
+  </div>
+</div>`,
+`<div class="a5" style="background:#ffffff">
+  <div class="stripe" style="background:#1E3A5F"></div>
+  <div class="body">
+    <div class="logo"><svg viewBox="0 0 708 238" fill="none"><path d="M342.7 108.7H276.2c4-15.1 17.9-25.1 32.8-25.1 17.9 0 29.8 10 33.8 25.1zm-66.5 23.1h97.3v-6c0-16.1-3-29.1-11.9-40.2C348.7 67.6 328.8 57.5 309 57.5c-16.9 0-32.8 8-44.7 20.1-12 12-17.9 27.1-17.9 44.2 0 16 6.9 33.1 17.9 45.1 12.9 13.1 27.8 18 45.6 18 26.8 0 47.6-15 57.6-42.2h-30.8c-6 10-16.9 15-28.8 15-16.9 2-29.8-9-31.8-26.1zM417.1 123.8c0-21.1 14.9-37.1 34.7-37.1s34.7 17.1 34.7 36.1c0 20.1-14.9 36.1-36.7 36.1-16.9 1-32.7-15.1-32.7-35.1zm-1-52.2V22.4h-27.8V184h27.8v-10c11.9 9 22.8 13 37.7 13 15.9 0 28.8-5 39.7-14 14.9-13 22.8-31 22.8-50.2 0-18.1-7.9-35.1-20.8-48.2-11.9-11-25.9-16-41.7-16-14.9 0-26.8 4-37.7 13zm120.1-9H563V185h-26.8V62.6zm0-40.2H563v27h-26.8V22.4zM609.7 121.8c0-20.1 15.9-35.1 34.7-35.1s33.7 16 33.7 37.1c0 19-15.9 35-33.7 35-18.8-1-34.7-16-34.7-35zm71.4 63.2H708V62.6h-26.8v14c-8-12-20.9-18-37.7-18-17.8 0-32.7 6-44.6 19.1-11.9 12-17.9 28-17.9 45 0 37.2 26.8 64.2 62.5 64.2 18.8 0 30.7-5 37.7-18v16z" fill="#150027"/><path d="M1.3 237.3H74.7l79.4-80.3 79.4 80.3h74.4L191.8 118.8 309 .3h-74.5l-80.4 81.3L73.7.3H.3l117.1 118.5L1.3 237.3z" fill="#150027"/></svg></div>
+    <div class="type" style="color:#93C5FD">What To Do When · Situation 6</div>
+    <div class="wtdw-sit">💬 &nbsp;Someone asks for honest feedback but seems defensive</div>
+    <div class="flex1"><div class="pt"><strong>Separate request from reaction:</strong> They asked. Honour that, even if they look nervous.</div><div class="pt"><strong>Lead with care, not comfort:</strong> "I want to give you something that genuinely helps."</div><div class="pt"><strong>Describe the observable behaviour:</strong> Specific situation, specific action, specific impact.</div><div class="pt"><strong>Avoid global judgments:</strong> Never "you always" or "you never" — only what you observed.</div><div class="pt"><strong>Check the landing:</strong> "How is that landing? I want to be useful, not just critical."</div></div>
+    <div class="phrase-box">"I’m going to be honest because I think it serves you — and I’ll check how it lands as I go."</div>
+  </div>
+  <div class="foot">
+    <span>Psychological Safety Workshop · Xebia</span>
+    <span>What To Do When 6 / 6</span>
+  </div>
+</div>`,
+`<div class="a5" style="background:#ffffff">
+  <div class="stripe" style="background:#831B84"></div>
+  <div class="body">
+    <div class="logo"><svg viewBox="0 0 708 238" fill="none"><path d="M342.7 108.7H276.2c4-15.1 17.9-25.1 32.8-25.1 17.9 0 29.8 10 33.8 25.1zm-66.5 23.1h97.3v-6c0-16.1-3-29.1-11.9-40.2C348.7 67.6 328.8 57.5 309 57.5c-16.9 0-32.8 8-44.7 20.1-12 12-17.9 27.1-17.9 44.2 0 16 6.9 33.1 17.9 45.1 12.9 13.1 27.8 18 45.6 18 26.8 0 47.6-15 57.6-42.2h-30.8c-6 10-16.9 15-28.8 15-16.9 2-29.8-9-31.8-26.1zM417.1 123.8c0-21.1 14.9-37.1 34.7-37.1s34.7 17.1 34.7 36.1c0 20.1-14.9 36.1-36.7 36.1-16.9 1-32.7-15.1-32.7-35.1zm-1-52.2V22.4h-27.8V184h27.8v-10c11.9 9 22.8 13 37.7 13 15.9 0 28.8-5 39.7-14 14.9-13 22.8-31 22.8-50.2 0-18.1-7.9-35.1-20.8-48.2-11.9-11-25.9-16-41.7-16-14.9 0-26.8 4-37.7 13zm120.1-9H563V185h-26.8V62.6zm0-40.2H563v27h-26.8V22.4zM609.7 121.8c0-20.1 15.9-35.1 34.7-35.1s33.7 16 33.7 37.1c0 19-15.9 35-33.7 35-18.8-1-34.7-16-34.7-35zm71.4 63.2H708V62.6h-26.8v14c-8-12-20.9-18-37.7-18-17.8 0-32.7 6-44.6 19.1-11.9 12-17.9 28-17.9 45 0 37.2 26.8 64.2 62.5 64.2 18.8 0 30.7-5 37.7-18v16z" fill="#150027"/><path d="M1.3 237.3H74.7l79.4-80.3 79.4 80.3h74.4L191.8 118.8 309 .3h-74.5l-80.4 81.3L73.7.3H.3l117.1 118.5L1.3 237.3z" fill="#150027"/></svg></div>
+    <div class="type" style="color:#C084FC">Scenario Card · 1 of 5</div>
+    <div class="sc-theme" style="color:#C084FC">Theme: Speaking up under hierarchy pressure</div>
+    <div class="flex1 sc-text">Your team has been building a product feature for <span class="hi">6 weeks</span>. Two days before launch, a junior developer pulls you aside:<br><br>
+    <em class="quote">"I think there's a serious flaw in our architecture. I mentioned it in week 2 but nobody responded. I'm worried it could cause data loss — but I'm probably wrong. I don't want to delay everything over my gut feeling."</em><br><br>
+    The senior architect overhears and says: <em class="quote">"We've been over this. It's fine. We're launching on Friday."</em></div>
+    <div class="sc-q">You are the team lead. The architect is your peer. The junior developer is looking at you. What do you do — and what do you say, right now, in this room?</div>
+  </div>
+  <div class="foot">
+    <span>Psychological Safety Workshop · Xebia</span>
+    <span>Scenario 1 / 5</span>
+  </div>
+</div>`,
+`<div class="a5" style="background:#ffffff">
+  <div class="stripe" style="background:#831B84"></div>
+  <div class="body">
+    <div class="logo"><svg viewBox="0 0 708 238" fill="none"><path d="M342.7 108.7H276.2c4-15.1 17.9-25.1 32.8-25.1 17.9 0 29.8 10 33.8 25.1zm-66.5 23.1h97.3v-6c0-16.1-3-29.1-11.9-40.2C348.7 67.6 328.8 57.5 309 57.5c-16.9 0-32.8 8-44.7 20.1-12 12-17.9 27.1-17.9 44.2 0 16 6.9 33.1 17.9 45.1 12.9 13.1 27.8 18 45.6 18 26.8 0 47.6-15 57.6-42.2h-30.8c-6 10-16.9 15-28.8 15-16.9 2-29.8-9-31.8-26.1zM417.1 123.8c0-21.1 14.9-37.1 34.7-37.1s34.7 17.1 34.7 36.1c0 20.1-14.9 36.1-36.7 36.1-16.9 1-32.7-15.1-32.7-35.1zm-1-52.2V22.4h-27.8V184h27.8v-10c11.9 9 22.8 13 37.7 13 15.9 0 28.8-5 39.7-14 14.9-13 22.8-31 22.8-50.2 0-18.1-7.9-35.1-20.8-48.2-11.9-11-25.9-16-41.7-16-14.9 0-26.8 4-37.7 13zm120.1-9H563V185h-26.8V62.6zm0-40.2H563v27h-26.8V22.4zM609.7 121.8c0-20.1 15.9-35.1 34.7-35.1s33.7 16 33.7 37.1c0 19-15.9 35-33.7 35-18.8-1-34.7-16-34.7-35zm71.4 63.2H708V62.6h-26.8v14c-8-12-20.9-18-37.7-18-17.8 0-32.7 6-44.6 19.1-11.9 12-17.9 28-17.9 45 0 37.2 26.8 64.2 62.5 64.2 18.8 0 30.7-5 37.7-18v16z" fill="#150027"/><path d="M1.3 237.3H74.7l79.4-80.3 79.4 80.3h74.4L191.8 118.8 309 .3h-74.5l-80.4 81.3L73.7.3H.3l117.1 118.5L1.3 237.3z" fill="#150027"/></svg></div>
+    <div class="type" style="color:#C084FC">Scenario Card · 2 of 5</div>
+    <div class="sc-theme" style="color:#FCD34D">Theme: Giving feedback no one wants to hear</div>
+    <div class="flex1 sc-text">You are a senior engineer. In a code review, you notice that a solution written by a highly respected colleague — someone who has been at the company for 8 years and has strong opinions — has a fundamental design flaw that will cause problems at scale.<br><br>
+    You've raised similar concerns before and been dismissed with <em class="quote">"it'll be fine for our use case."</em> The solution has already been praised publicly by your manager in a team meeting. The PR has 4 approvals.<br><br>
+    You are the only one who has spotted the issue.</div>
+    <div class="sc-q">Do you approve the PR, leave a comment, or block it? What do you say, and to whom — and what do you do if you're overruled?</div>
+  </div>
+  <div class="foot">
+    <span>Psychological Safety Workshop · Xebia</span>
+    <span>Scenario 2 / 5</span>
+  </div>
+</div>`,
+`<div class="a5" style="background:#ffffff">
+  <div class="stripe" style="background:#831B84"></div>
+  <div class="body">
+    <div class="logo"><svg viewBox="0 0 708 238" fill="none"><path d="M342.7 108.7H276.2c4-15.1 17.9-25.1 32.8-25.1 17.9 0 29.8 10 33.8 25.1zm-66.5 23.1h97.3v-6c0-16.1-3-29.1-11.9-40.2C348.7 67.6 328.8 57.5 309 57.5c-16.9 0-32.8 8-44.7 20.1-12 12-17.9 27.1-17.9 44.2 0 16 6.9 33.1 17.9 45.1 12.9 13.1 27.8 18 45.6 18 26.8 0 47.6-15 57.6-42.2h-30.8c-6 10-16.9 15-28.8 15-16.9 2-29.8-9-31.8-26.1zM417.1 123.8c0-21.1 14.9-37.1 34.7-37.1s34.7 17.1 34.7 36.1c0 20.1-14.9 36.1-36.7 36.1-16.9 1-32.7-15.1-32.7-35.1zm-1-52.2V22.4h-27.8V184h27.8v-10c11.9 9 22.8 13 37.7 13 15.9 0 28.8-5 39.7-14 14.9-13 22.8-31 22.8-50.2 0-18.1-7.9-35.1-20.8-48.2-11.9-11-25.9-16-41.7-16-14.9 0-26.8 4-37.7 13zm120.1-9H563V185h-26.8V62.6zm0-40.2H563v27h-26.8V22.4zM609.7 121.8c0-20.1 15.9-35.1 34.7-35.1s33.7 16 33.7 37.1c0 19-15.9 35-33.7 35-18.8-1-34.7-16-34.7-35zm71.4 63.2H708V62.6h-26.8v14c-8-12-20.9-18-37.7-18-17.8 0-32.7 6-44.6 19.1-11.9 12-17.9 28-17.9 45 0 37.2 26.8 64.2 62.5 64.2 18.8 0 30.7-5 37.7-18v16z" fill="#150027"/><path d="M1.3 237.3H74.7l79.4-80.3 79.4 80.3h74.4L191.8 118.8 309 .3h-74.5l-80.4 81.3L73.7.3H.3l117.1 118.5L1.3 237.3z" fill="#150027"/></svg></div>
+    <div class="type" style="color:#C084FC">Scenario Card · 3 of 5</div>
+    <div class="sc-theme" style="color:#F87171">Theme: When the leader shuts down dissent</div>
+    <div class="flex1 sc-text">You are a product manager. In a roadmap review, a colleague raises a concern about a strategic decision that the VP has already publicly committed to. The VP responds:<br><br>
+    <em class="quote">"We've already made this decision. I need the team aligned, not questioning. Let's move on."</em><br><br>
+    The colleague goes quiet. The rest of the meeting continues as if nothing happened. Afterwards, two other team members say to you privately: <em class="quote">"I had the same concern but there was no point raising it."</em></div>
+    <div class="sc-q">You are not the VP's direct report. The colleague who raised the concern looks deflated. What do you do — in the meeting, and after it?</div>
+  </div>
+  <div class="foot">
+    <span>Psychological Safety Workshop · Xebia</span>
+    <span>Scenario 3 / 5</span>
+  </div>
+</div>`,
+`<div class="a5" style="background:#ffffff">
+  <div class="stripe" style="background:#831B84"></div>
+  <div class="body">
+    <div class="logo"><svg viewBox="0 0 708 238" fill="none"><path d="M342.7 108.7H276.2c4-15.1 17.9-25.1 32.8-25.1 17.9 0 29.8 10 33.8 25.1zm-66.5 23.1h97.3v-6c0-16.1-3-29.1-11.9-40.2C348.7 67.6 328.8 57.5 309 57.5c-16.9 0-32.8 8-44.7 20.1-12 12-17.9 27.1-17.9 44.2 0 16 6.9 33.1 17.9 45.1 12.9 13.1 27.8 18 45.6 18 26.8 0 47.6-15 57.6-42.2h-30.8c-6 10-16.9 15-28.8 15-16.9 2-29.8-9-31.8-26.1zM417.1 123.8c0-21.1 14.9-37.1 34.7-37.1s34.7 17.1 34.7 36.1c0 20.1-14.9 36.1-36.7 36.1-16.9 1-32.7-15.1-32.7-35.1zm-1-52.2V22.4h-27.8V184h27.8v-10c11.9 9 22.8 13 37.7 13 15.9 0 28.8-5 39.7-14 14.9-13 22.8-31 22.8-50.2 0-18.1-7.9-35.1-20.8-48.2-11.9-11-25.9-16-41.7-16-14.9 0-26.8 4-37.7 13zm120.1-9H563V185h-26.8V62.6zm0-40.2H563v27h-26.8V22.4zM609.7 121.8c0-20.1 15.9-35.1 34.7-35.1s33.7 16 33.7 37.1c0 19-15.9 35-33.7 35-18.8-1-34.7-16-34.7-35zm71.4 63.2H708V62.6h-26.8v14c-8-12-20.9-18-37.7-18-17.8 0-32.7 6-44.6 19.1-11.9 12-17.9 28-17.9 45 0 37.2 26.8 64.2 62.5 64.2 18.8 0 30.7-5 37.7-18v16z" fill="#150027"/><path d="M1.3 237.3H74.7l79.4-80.3 79.4 80.3h74.4L191.8 118.8 309 .3h-74.5l-80.4 81.3L73.7.3H.3l117.1 118.5L1.3 237.3z" fill="#150027"/></svg></div>
+    <div class="type" style="color:#C084FC">Scenario Card · 4 of 5</div>
+    <div class="sc-theme" style="color:#34D399">Theme: Psychological safety in a performance conversation</div>
+    <div class="flex1 sc-text">You manage a team member who has been underperforming for two quarters. In your 1:1s, they consistently say everything is fine. When you probe, they say <em class="quote">"I just need to work harder."</em><br><br>
+    A trusted colleague tells you privately that this person has been complaining that you give unclear expectations and change priorities too often, but is terrified to tell you directly because a previous manager responded badly to that kind of feedback.<br><br>
+    Your next 1:1 is in one hour.</div>
+    <div class="sc-q">How do you create enough safety for the real conversation to happen — without ambushing them, without being defensive, and without pretending you didn’t hear the indirect feedback?</div>
+  </div>
+  <div class="foot">
+    <span>Psychological Safety Workshop · Xebia</span>
+    <span>Scenario 4 / 5</span>
+  </div>
+</div>`,
+`<div class="a5" style="background:#ffffff">
+  <div class="stripe" style="background:#831B84"></div>
+  <div class="body">
+    <div class="logo"><svg viewBox="0 0 708 238" fill="none"><path d="M342.7 108.7H276.2c4-15.1 17.9-25.1 32.8-25.1 17.9 0 29.8 10 33.8 25.1zm-66.5 23.1h97.3v-6c0-16.1-3-29.1-11.9-40.2C348.7 67.6 328.8 57.5 309 57.5c-16.9 0-32.8 8-44.7 20.1-12 12-17.9 27.1-17.9 44.2 0 16 6.9 33.1 17.9 45.1 12.9 13.1 27.8 18 45.6 18 26.8 0 47.6-15 57.6-42.2h-30.8c-6 10-16.9 15-28.8 15-16.9 2-29.8-9-31.8-26.1zM417.1 123.8c0-21.1 14.9-37.1 34.7-37.1s34.7 17.1 34.7 36.1c0 20.1-14.9 36.1-36.7 36.1-16.9 1-32.7-15.1-32.7-35.1zm-1-52.2V22.4h-27.8V184h27.8v-10c11.9 9 22.8 13 37.7 13 15.9 0 28.8-5 39.7-14 14.9-13 22.8-31 22.8-50.2 0-18.1-7.9-35.1-20.8-48.2-11.9-11-25.9-16-41.7-16-14.9 0-26.8 4-37.7 13zm120.1-9H563V185h-26.8V62.6zm0-40.2H563v27h-26.8V22.4zM609.7 121.8c0-20.1 15.9-35.1 34.7-35.1s33.7 16 33.7 37.1c0 19-15.9 35-33.7 35-18.8-1-34.7-16-34.7-35zm71.4 63.2H708V62.6h-26.8v14c-8-12-20.9-18-37.7-18-17.8 0-32.7 6-44.6 19.1-11.9 12-17.9 28-17.9 45 0 37.2 26.8 64.2 62.5 64.2 18.8 0 30.7-5 37.7-18v16z" fill="#150027"/><path d="M1.3 237.3H74.7l79.4-80.3 79.4 80.3h74.4L191.8 118.8 309 .3h-74.5l-80.4 81.3L73.7.3H.3l117.1 118.5L1.3 237.3z" fill="#150027"/></svg></div>
+    <div class="type" style="color:#C084FC">Scenario Card · 5 of 5</div>
+    <div class="sc-theme" style="color:#93C5FD">Theme: When the team has normalised silence</div>
+    <div class="flex1 sc-text">You have just joined a new team as a lead. In your first three weeks, you notice:<br><br>
+    · Meetings are quiet — ideas are presented, heads nod, rarely challenged<br>
+    · People are friendly and helpful 1:1, but different in group settings<br>
+    · When you ask "any concerns?", nobody ever has any<br>
+    · You later hear through a colleague that there are several unresolved concerns about the current technical direction — none of which have been raised formally<br><br>
+    When you ask one team member directly, they say: <em class="quote">"That's just how it is here. It's not worth the trouble."</em></div>
+    <div class="sc-q">You weren’t responsible for creating this culture. You are responsible for changing it. What are your first three moves — and what are the traps to avoid?</div>
+  </div>
+  <div class="foot">
+    <span>Psychological Safety Workshop · Xebia</span>
+    <span>Scenario 5 / 5</span>
+  </div>
+</div>`
+];
+let cur = 0;
+function render() {
+  document.getElementById('cardWrap').innerHTML = CARDS[cur];
+  document.getElementById('counter').textContent = (cur+1) + ' / ' + CARDS.length;
+  document.getElementById('prevBtn').disabled = cur === 0;
+  document.getElementById('nextBtn').disabled = cur === CARDS.length - 1;
+}
+function nav(d) { cur = Math.max(0, Math.min(CARDS.length-1, cur+d)); render(); }
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nav(1);
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nav(-1);
+});
+render();
+</script>
+</body>
+</html>
